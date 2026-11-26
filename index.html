@@ -109,7 +109,26 @@ input,select{font:inherit;color:var(--fg)}
 .mrow .mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .mrow .mchips span{background:var(--surface2);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:500}
 .meetbar{padding-top:10px;padding-bottom:26px;border-top:1px solid #222740}
-.helper{background:rgba(140,155,255,.14);border:1px solid rgba(140,155,255,.4);border-radius:18px;padding:12px 16px;font-size:15px;line-height:1.5;text-align:center;font-weight:500}
+.helper{position:relative;background:linear-gradient(135deg,#D9D4FF 0%,#EEEAFF 100%);color:#1B1F45;border-radius:18px;padding:14px 18px;font-size:15px;line-height:1.5;text-align:center;font-weight:600;box-shadow:0 10px 28px rgba(8,10,30,.45);animation:rise .5s .55s both}
+/* meet: a distinct "reveal" screen so the new friend feels like they just arrived */
+#meet{background:radial-gradient(140% 52% at 50% -6%,#5A5CC0 0%,#2E3177 30%,#171B3C 58%,var(--bg) 82%)}
+#meet .meetbar{border-top-color:rgba(255,255,255,.06)}
+.avwrap{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.avwrap::before{content:"";position:absolute;inset:-22px;border-radius:50%;background:radial-gradient(circle,rgba(190,198,255,.6) 0%,rgba(190,198,255,0) 68%);animation:glow 2.6s ease-in-out infinite}
+.avwrap .av{position:relative;width:120px;height:120px;border:3px solid rgba(255,255,255,.92);box-shadow:0 12px 30px rgba(6,8,28,.6);animation:reveal .75s cubic-bezier(.2,1.5,.4,1) both}
+.spark{position:absolute;color:#FFE3A3;animation:twinkle 2s ease-in-out infinite}
+.spark.s1{top:-4px;left:-6px;width:18px;height:18px}
+.spark.s2{top:16px;right:-14px;width:12px;height:12px;animation-delay:.6s;color:#C9D0FF}
+.spark.s3{bottom:6px;left:-16px;width:11px;height:11px;animation-delay:1.1s;color:#7FE0A8}
+.spark.s4{bottom:-6px;right:-2px;width:16px;height:16px;animation-delay:.3s}
+#meet .mkick{margin-top:2px;font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#DCE0FF;background:rgba(140,155,255,.24);border-radius:999px;padding:4px 11px}
+#meet .mtop h2{font-size:30px;animation:rise .5s .25s both}
+#meet .mid,#meet .mbadge{animation:rise .5s .4s both}
+#meet .mbadge{background:rgba(255,255,255,.1)}
+#meet .mrows{background:rgba(24,28,46,.85)}
+@keyframes reveal{0%{opacity:0;transform:scale(.4)}100%{opacity:1;transform:scale(1)}}
+@keyframes glow{0%,100%{opacity:.65;transform:scale(.94)}50%{opacity:1;transform:scale(1.04)}}
+@keyframes twinkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.1) rotate(20deg)}}
 .official{background:rgba(47,191,113,.1);border:1px solid rgba(47,191,113,.35);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.45;color:#D9DCEB}
 .official b{color:var(--fg)}
 
@@ -126,6 +145,11 @@ input,select{font:inherit;color:var(--fg)}
 .rnd.gray{background:var(--line)}
 .rc{background:var(--surface);border-radius:16px;padding:12px 14px;display:flex;gap:12px;align-items:center;text-align:left;width:100%}
 .rc .ic{width:36px;height:36px;border-radius:18px;background:var(--go);color:#07130C;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.rc .ic.msg{background:var(--accent);color:#0E1120}
+.savechip{align-self:flex-start;display:inline-flex;align-items:center;gap:7px;margin:-2px 0 4px;padding:8px 13px;border-radius:999px;background:rgba(140,155,255,.16);border:1px solid rgba(140,155,255,.45);color:#DCE0FF;font-size:13.5px;font-weight:600;animation:rise .3s ease-out both}
+.savechip svg{color:var(--accent)}
+.savechip.done{background:rgba(47,191,113,.14);border-color:rgba(47,191,113,.45);color:#BFF0D3}
+#chSave{width:42px;height:42px;margin-right:8px}
 .mark{align-self:center;display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);background:var(--surface);border-radius:12px;padding:6px 12px}
 .mark svg{color:var(--go)}
 .kocard{align-self:stretch;background:#1B2440;border:1px solid #34406A;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
@@ -287,6 +311,48 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 .listening #head{animation:nod 1.3s ease-in-out infinite}
 .thinking #head{animation:none;transform:rotate(-3deg)}
 .thinking #pupils{transform:translate(5px,-6px)}
+/* ---------- light mode (toggle in Contacts) ---------- */
+[data-theme="light"]{
+  --out:#DCE0EB; --frame:#C7CCDA; --bg:#F5F6FB; --surface:#FFFFFF; --surface2:#ECEEF7; --line:#DDE1EC;
+  --fg:#161A2E; --muted:#636A88; --accent:#6474F2; --mint:#1F8F55; --warn:#A8650E;
+  --glass:rgba(10,12,23,.62); color-scheme:light;
+}
+[data-theme="light"] .phone{box-shadow:0 0 0 2px #B9BFCF,0 30px 80px rgba(40,50,90,.25)}
+[data-theme="light"] .ai{color:var(--muted)}
+[data-theme="light"] .hdr,[data-theme="light"] .inbar,[data-theme="light"] .meetbar,[data-theme="light"] .acts{border-color:var(--line)!important}
+[data-theme="light"] .back{color:var(--accent)}
+[data-theme="light"] .big,[data-theme="light"] .m.u,[data-theme="light"] .chip.on,[data-theme="light"] .hmic,[data-theme="light"] .rc .ic.msg{color:#fff!important}
+[data-theme="light"] .send[style*="accent"]{color:#fff!important}
+[data-theme="light"] .big.green{color:#07130C!important}
+[data-theme="light"] .m.sys{color:#1E7A4A}
+[data-theme="light"] .chip,[data-theme="light"] .docchip{border-color:#C5CAE0}
+[data-theme="light"] .mini .t,[data-theme="light"] .mbadge,[data-theme="light"] .cam,[data-theme="light"] .dict{color:var(--muted)}
+[data-theme="light"] .mid,[data-theme="light"] .official,[data-theme="light"] .doc .tr{color:#3A3F5C}
+[data-theme="light"] .kocard{background:#EEF0FF;border-color:#CBD1F5}
+[data-theme="light"] .kocard .k,[data-theme="light"] .doc .k,[data-theme="light"] .doc summary,[data-theme="light"] .sumc .k,[data-theme="light"] .full summary,[data-theme="light"] .lbl{color:var(--accent)}
+[data-theme="light"] .sayl button{color:#fff}
+[data-theme="light"] .sayl button.g{color:var(--fg)}
+[data-theme="light"] .savechip{background:rgba(100,116,242,.1);border-color:rgba(100,116,242,.4);color:#3B47B8}
+[data-theme="light"] .savechip.done{background:rgba(47,191,113,.12);color:#1E7A4A}
+[data-theme="light"] .doc .due,[data-theme="light"] .sumc .due,[data-theme="light"] .grp .due{background:rgba(246,193,119,.22);border-color:rgba(200,130,30,.4)}
+[data-theme="light"] #meet{background:radial-gradient(140% 52% at 50% -6%,#B9B4FF 0%,#D9D6FF 32%,#EEEDFF 58%,var(--bg) 82%)}
+[data-theme="light"] #meet .meetbar{border-top-color:var(--line)}
+[data-theme="light"] #meet .mkick{color:#3B47B8;background:rgba(100,116,242,.14)}
+[data-theme="light"] #meet .mbadge{background:rgba(22,26,46,.06)}
+[data-theme="light"] #meet .mrows{background:var(--surface)}
+[data-theme="light"] .avwrap .av{box-shadow:0 12px 28px rgba(60,70,140,.28)}
+[data-theme="light"] .avwrap::before{background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 68%)}
+[data-theme="light"] .spark.s1,[data-theme="light"] .spark.s4{color:#E9A93A}
+[data-theme="light"] .spark.s2{color:#7C88F0}
+[data-theme="light"] .spark.s3{color:#2FBF71}
+[data-theme="light"] .helper{background:linear-gradient(135deg,#6474F2 0%,#8A6CF0 100%);color:#fff;box-shadow:0 10px 24px rgba(80,90,200,.28)}
+/* the video call stays dark, like a real call screen */
+[data-theme="light"] .call{--bg:#0E1120; --surface:#181C2E; --surface2:#232842; --line:#2E3450; --fg:#F3F4F9; --muted:#A9AEC6; --accent:#8C9BFF; color:var(--fg)}
+.theme{height:36px;padding:0 12px 0 10px;border-radius:18px;background:var(--surface);display:flex;align-items:center;gap:6px;color:var(--fg);font-size:13px;font-weight:600;margin-left:auto;margin-right:8px}
+.theme svg{color:var(--accent)}
+.theme .moon,.theme .tl-dark{display:none}
+[data-theme="light"] .theme .sun,[data-theme="light"] .theme .tl-light{display:none}
+[data-theme="light"] .theme .moon,[data-theme="light"] .theme .tl-dark{display:inline}
 @keyframes talk{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
 @keyframes breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
@@ -344,7 +410,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       <button class="back" id="chBack" aria-label="Back to contacts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <div class="av" style="width:40px;height:40px" id="chAv"></div>
       <div style="flex:1;min-width:0"><div class="nm" style="font-size:16px"><span id="chName">Thu</span><span class="ai">AI</span></div><div class="sub">AI friend · replies anytime</div></div>
-      <button class="rnd go" id="chCall" aria-label="Video call" style="width:42px;height:42px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></button>
+      <button class="rnd gray" id="chSave" aria-label="Save this chat to Recent"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg></button><button class="rnd go" id="chCall" aria-label="Video call" style="width:42px;height:42px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></button>
     </div>
     <div class="msgs pad" id="chMsgs" aria-live="polite"></div>
     <div class="pad" id="chDocHint" hidden><button class="docchip" id="chDocChip" type="button"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Read a document<span>Snap a school notice, bill or form</span></button></div>
@@ -414,7 +480,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   <section class="screen" id="meet" hidden>
     <div class="meetscroll pad">
       <div class="mtop">
-        <div class="av" style="width:96px;height:96px" id="meetAv"></div>
+        <div class="avwrap"><div class="av" id="meetAv"></div><svg class="spark s1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"></path></svg><svg class="spark s2" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"></path></svg><svg class="spark s3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"></path></svg><svg class="spark s4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"></path></svg></div>
         <div class="mkick">Your new friend</div>
         <h2 id="meetName">Thu</h2>
         <div class="mid" id="meetId"></div>
@@ -435,7 +501,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   <!-- CONTACTS -->
   <section class="screen contacts pad" id="contacts" hidden>
-    <div class="ch"><h1>Contacts</h1><button class="gear" id="gear" aria-label="Connection settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"></path></svg></button></div>
+    <div class="ch"><h1>Contacts</h1><button class="theme" id="themeBtn" aria-label="Switch light or dark mode"><svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg><svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span class="tl-light">Light</span><span class="tl-dark">Dark</span></button><button class="gear" id="gear" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
     <div class="sect">YOUR FRIEND</div>
     <div class="row">
       <button class="main" id="cMain">
@@ -453,7 +519,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       </button>
       <button class="rnd gray" id="hanaBtn2" aria-label="Message Hana"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></button>
     </div>
-    <div class="sect">RECENT CALLS</div>
+    <div class="sect">RECENT CALLS &amp; SAVED CHATS</div>
     <div id="recent" style="display:flex;flex-direction:column;gap:8px"></div>
     <div class="engine" id="engine"><i></i><span>Checking how to reach Claude…</span></div>
   </section>
@@ -563,6 +629,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
   var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", apiKey:"", model:"claude-haiku-5-5"};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
+  try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
   /* a shared link can carry the key after #key= : it is saved in this browser and removed from the address bar */
   try {
@@ -597,36 +664,57 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     return s;
   }
   var uid = 0;
-  function faceMarkup(o, live){
+  function mix(a, b, t){
+    var x = parseInt(a.slice(1), 16), y = parseInt(b.slice(1), 16), c = [16, 8, 0].map(function(s){ return Math.round(((x >> s) & 255) * (1 - t) + ((y >> s) & 255) * t); });
+    return "#" + ((1 << 24) | (c[0] << 16) | (c[1] << 8) | c[2]).toString(16).slice(1);
+  }
+  /* soft storybook portrait: a smaller head, full hair, wide-set bright eyes and a rosy closed smile (style of the reference image) */
+  function faceMarkup(o, live, plain){
     var p = "q" + (++uid), A = function(n){ return live ? ' id="' + n + '"' : ""; };
-    var skin = o.skin, sk1 = shade(skin, .14), sk2 = shade(skin, -.16), sk3 = shade(skin, -.3), hair = o.hair, hl = shade(hair, .14);
-    var cg = o.cardigan, cg2 = shade(cg, -.22), cg3 = shade(cg, .12), lip = shade(skin, -.36), lip2 = shade(lip, .15), st = o.style;
+    var skin = o.skin, sk1 = shade(skin, .18), sk2 = shade(skin, -.1), sk3 = shade(skin, -.3), hair = o.hair, hl = shade(hair, .28), hd = shade(hair, -.3);
+    var cg = o.cardigan, cg2 = shade(cg, -.22), cg3 = shade(cg, .12);
+    var lipc = mix(skin, "#D9646B", .62), lip2 = shade(lipc, .2), lipLine = shade(lipc, -.3), st = o.style;
     var E = EYES[o.eyes] || EYES.almond, eT = E[0], eB = E[1], eL = E[2], crease = E[3];
     var FP = FACES[o.face] || FACES.oval, nw = NOSES[o.nose] || NOSES.medium, lf = LIPS[o.lips] || LIPS.medium, BR = BROWS[o.brows] || BROWS.medium;
-    var lw = 25 + (lf > 1 ? 3 : 0), lt = 374 - 6 * lf, lb = 375 + 17 * lf, lm = 375 + 11 * lf;
-    var eyeL = "M136 303Q158 " + eT + " 180 303Q158 " + eB + " 136 303Z", eyeR = "M210 303Q232 " + eT + " 254 303Q232 " + eB + " 210 303Z";
+    var LX = 151, RX = 239, EY = 303;
+    function eyePath(cx){ return "M" + (cx - 23) + " " + EY + "Q" + cx + " " + (eT - 5) + " " + (cx + 23) + " " + EY + "Q" + cx + " " + (eB + 4) + " " + (cx - 23) + " " + EY + "Z"; }
+    var eyeL = eyePath(LX), eyeR = eyePath(RX);
+    function iris(cx, clip){
+      return '<g clip-path="url(#' + p + clip + ')"><circle cx="' + cx + '" cy="' + (EY - 1) + '" r="12.5" fill="#4B2E1F"></circle><circle cx="' + cx + '" cy="' + (EY + 2) + '" r="9" fill="#6E4630" opacity=".45"></circle><circle cx="' + cx + '" cy="' + (EY - 1) + '" r="5.4" fill="#1A100B"></circle>' +
+        '<circle cx="' + (cx + 3.5) + '" cy="' + (EY - 4.5) + '" r="2.4" fill="#fff" opacity=".9"></circle></g>';
+    }
+    function lash(cx, out){
+      return '<path d="M' + (cx - 24) + ' ' + (EY + 1) + 'Q' + cx + ' ' + (eL - 10) + ' ' + (cx + 24) + ' ' + (EY + 1) + '" stroke="#2A1810" stroke-width="3.2" fill="none" stroke-linecap="round"></path>' +
+        '<path d="M' + (cx - 20) + ' ' + (EY - 3) + 'Q' + cx + ' ' + (eL - 6) + ' ' + (cx + 20) + ' ' + (EY - 3) + '" stroke="' + sk2 + '" stroke-width="5" fill="none" stroke-linecap="round" opacity=".55"></path>';
+    }
+    var crown = '<path d="M122 404 C96 372 80 330 80 290 C78 184 129 114 195 114 C261 114 312 184 310 290 C310 330 294 372 268 404 C276 380 284 340 286 300 C286 264 277 234 245 217 C227 207 209 207 195 215 C181 207 163 207 145 217 C113 234 104 264 104 300 C106 340 114 380 122 404Z" fill="' + hair + '"></path>';
+    var locks = '<path d="M85 300 C79 344 85 390 101 422 C107 388 109 352 113 318Z" fill="' + hair + '"></path><path d="M305 300 C311 344 305 390 289 422 C283 388 281 352 277 318Z" fill="' + hair + '"></path>';
+    var shine = '<path d="M162 140 C140 150 122 172 114 204" stroke="' + hl + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"></path>' +
+      '<path d="M228 140 C250 150 268 172 276 204" stroke="' + hl + '" stroke-width="4" fill="none" stroke-linecap="round" opacity=".45"></path>';
     var back = "", front = "";
     if (st === "curly") {
-      back = '<ellipse cx="195" cy="258" rx="116" ry="110" fill="' + hair + '"></ellipse>' + curls(195, 258, 112, 106, Math.PI * .8, Math.PI * 2.2, 16, 20, hair);
-      front = '<path d="M112 292 C110 220 150 186 195 186 C240 186 280 220 278 292 C260 248 232 228 195 228 C158 228 130 248 112 292Z" fill="' + hair + '"></path>' + curls(195, 262, 86, 60, Math.PI * 1.08, Math.PI * 1.92, 11, 15, hair);
+      back = '<ellipse cx="195" cy="262" rx="134" ry="128" fill="' + hair + '"></ellipse>' + curls(195, 262, 128, 122, Math.PI * .75, Math.PI * 2.25, 18, 22, hair);
+      front = '<path d="M108 300 C104 210 148 168 195 168 C242 168 286 210 282 300 C262 246 232 222 195 222 C158 222 128 246 108 300Z" fill="' + hair + '"></path>' + curls(195, 254, 92, 66, Math.PI * 1.06, Math.PI * 1.94, 12, 16, hair);
     } else if (st === "bun") {
-      back = '<circle cx="195" cy="150" r="40" fill="' + hair + '"></circle><path d="M175 140 q20 -18 40 0" stroke="' + hl + '" stroke-width="3" fill="none"></path><path d="M100 300 C94 205 140 166 195 166 C250 166 296 205 290 300Z" fill="' + hair + '"></path>';
-      front = '<path d="M110 290 C108 214 150 180 195 180 C240 180 282 214 280 290 C262 244 230 222 195 222 C160 222 128 244 110 290Z" fill="' + hair + '"></path><path d="M150 196 Q195 184 240 196" stroke="' + hl + '" stroke-width="3" fill="none"></path>';
+      back = '<path d="M76 300 C66 176 132 122 195 122 C258 122 324 176 314 300 C316 344 306 380 286 396 L104 396 C84 380 74 344 76 300Z" fill="' + hair + '"></path><circle cx="300" cy="380" r="42" fill="' + hair + '"></circle><path d="M278 360 q22 -14 40 4" stroke="' + hl + '" stroke-width="3" fill="none" opacity=".5"></path>';
+      front = crown + shine;
     } else {
-      var longBack = '<path d="M86 300 C78 185 140 146 195 146 C250 146 312 185 304 300 C306 400 316 500 322 590 L68 590 C74 500 84 400 86 300Z" fill="' + hair + '"></path>';
-      var bobBack = '<path d="M86 300 C78 188 140 148 195 148 C250 148 312 188 304 300 C304 350 306 392 296 418 L94 418 C84 392 86 350 86 300Z" fill="' + hair + '"></path>';
-      back = st === "long" ? longBack : st === "wavy" ? longBack + curls(195, 560, 120, 18, Math.PI * .05, Math.PI * .95, 8, 18, hair) : bobBack;
-      front = '<path d="M96 338 C82 214 136 158 200 160 C266 162 306 220 295 324 C280 258 254 226 214 214 C184 238 138 256 96 338Z" fill="' + hair + '"></path>' +
-        '<path d="M222 200 C258 210 286 242 298 292" stroke="' + hl + '" stroke-width="4" fill="none" opacity=".7"></path>' +
-        (st === "wavy" ? '<path d="M96 338 q-10 30 4 56 q-14 26 0 54" stroke="' + hair + '" stroke-width="16" fill="none" stroke-linecap="round"></path><path d="M295 324 q12 30 -2 58 q14 26 0 54" stroke="' + hair + '" stroke-width="16" fill="none" stroke-linecap="round"></path>' : "");
+      var longBack = '<path d="M70 300 C60 168 128 118 195 118 C262 118 330 168 320 300 C324 400 336 500 346 600 L44 600 C54 500 66 400 72 300Z" fill="' + hair + '"></path>';
+      var bobBack = '<path d="M70 300 C60 168 128 118 195 118 C262 118 330 168 320 300 C322 352 326 396 312 430 C292 446 98 446 78 430 C64 396 70 352 72 300Z" fill="' + hair + '"></path>';
+      back = st === "long" ? longBack : st === "wavy" ? longBack + curls(195, 572, 128, 18, Math.PI * .05, Math.PI * .95, 9, 20, hair) : bobBack;
+      front = crown + shine +
+        (st === "wavy" ? '<path d="M98 360 q-12 30 4 58 q-14 28 2 56" stroke="' + hair + '" stroke-width="18" fill="none" stroke-linecap="round"></path><path d="M300 356 q12 30 -2 58 q14 28 0 56" stroke="' + hair + '" stroke-width="18" fill="none" stroke-linecap="round"></path>' : "");
     }
-    var room = '<defs>' +
-        '<radialGradient id="' + p + 'f" cx="46%" cy="40%" r="62%"><stop offset="0" stop-color="' + sk1 + '"></stop><stop offset=".75" stop-color="' + skin + '"></stop><stop offset="1" stop-color="' + sk2 + '"></stop></radialGradient>' +
+    var defs = '<defs>' +
+        '<radialGradient id="' + p + 'f" cx="46%" cy="38%" r="64%"><stop offset="0" stop-color="' + sk1 + '"></stop><stop offset=".7" stop-color="' + skin + '"></stop><stop offset="1" stop-color="' + sk2 + '"></stop></radialGradient>' +
         '<radialGradient id="' + p + 's" cx="8%" cy="28%" r="70%"><stop offset="0" stop-color="#FFF6E2" stop-opacity=".95"></stop><stop offset="1" stop-color="#FFF6E2" stop-opacity="0"></stop></radialGradient>' +
+        '<radialGradient id="' + p + 'b" cx="50%" cy="42%" r="70%"><stop offset="0" stop-color="#FFF1EA"></stop><stop offset=".55" stop-color="#EAD9FF"></stop><stop offset="1" stop-color="#CDB8F6"></stop></radialGradient>' +
         '<linearGradient id="' + p + 'c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + cg3 + '"></stop><stop offset="1" stop-color="' + cg + '"></stop></linearGradient>' +
+        '<radialGradient id="' + p + 'k"><stop offset="0" stop-color="#EC8C86" stop-opacity=".22"></stop><stop offset="1" stop-color="#EC8C86" stop-opacity="0"></stop></radialGradient>' +
         '<clipPath id="' + p + 'l"><path d="' + eyeL + '"></path></clipPath>' +
         '<clipPath id="' + p + 'r"><path d="' + eyeR + '"></path></clipPath>' +
-      '</defs>' +
+      '</defs>';
+    var room = plain ? '<rect width="390" height="844" fill="url(#' + p + 'b)"></rect>' :
       '<rect width="390" height="844" fill="#EDE3D8"></rect>' +
       '<rect x="-10" y="40" width="122" height="580" rx="6" fill="#E2D5C3"></rect><rect x="0" y="52" width="100" height="556" fill="#FBF6EC"></rect><path d="M50 52v556M0 330h100" stroke="#E2D5C3" stroke-width="6"></path>' +
       '<path d="M40 70 h56 l-6 36 h-44z" fill="#EFE7DC"></path>' + leaves() +
@@ -637,41 +725,40 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       books(300, 520) + '<circle cx="372" cy="498" r="20" fill="#B9C9B0"></circle><rect x="290" y="520" width="110" height="10" fill="#C9A47C"></rect><rect x="290" y="398" width="8" height="330" fill="#B8936A"></rect>' +
       '<rect width="390" height="844" fill="url(#' + p + 's)"></rect>' +
       '<rect x="64" y="560" width="262" height="240" rx="74" fill="#E4DACE"></rect>';
-    var person = '<g transform="translate(195 400) scale(1.17) translate(-195 -400)"><g' + A("head") + '>' + back +
-      '<g transform="translate(0 -78)"><path d="M162 420 L162 572 L228 572 L228 420Z" fill="' + skin + '"></path>' +
-      '<ellipse cx="195" cy="430" rx="34" ry="12" fill="' + sk3 + '" opacity=".35"></ellipse>' +
+    var HS = ' transform="translate(0 12) translate(195 432) scale(.78 .82) translate(-195 -432)"';
+    var person = '<g transform="translate(195 400) scale(1.17) translate(-195 -400)"><g' + A("head") + '><g' + HS + '>' + back + '</g>' +
+      '<g transform="translate(0 -78)"><path d="M170 420 L170 572 L220 572 L220 420Z" fill="' + skin + '"></path>' +
+      '<ellipse cx="195" cy="436" rx="28" ry="10" fill="' + sk3 + '" opacity=".3"></ellipse>' +
       '<path d="M120 960 L120 566 C150 560 172 566 195 572 C218 566 240 560 270 566 L270 960Z" fill="#F2E8D8"></path>' +
       '<path d="M-30 960 L-30 660 C-22 618 20 596 86 586 C116 580 140 572 160 562 L176 960Z" fill="url(#' + p + 'c)"></path>' +
       '<path d="M420 960 L420 660 C412 618 370 596 304 586 C274 580 250 572 230 562 L214 960Z" fill="url(#' + p + 'c)"></path>' +
       '<path d="M152 564 C162 650 168 740 172 960" stroke="' + cg2 + '" stroke-width="26" fill="none"></path>' +
       '<path d="M238 564 C228 650 222 740 218 960" stroke="' + cg2 + '" stroke-width="26" fill="none"></path>' +
-      '<path d="M150 560 C160 650 166 744 170 960 M240 560 C230 650 224 744 220 960" stroke="' + shade(cg2, .15) + '" stroke-width="2" stroke-dasharray="3 5" fill="none"></path>' +
-      '<path d="M40 720 C48 670 70 630 96 612" stroke="' + cg2 + '" stroke-width="3" fill="none" opacity=".5"></path><path d="M350 720 C342 670 320 630 294 612" stroke="' + cg2 + '" stroke-width="3" fill="none" opacity=".5"></path></g>' +
-      '<ellipse cx="108" cy="318" rx="12" ry="22" fill="' + sk2 + '"></ellipse><ellipse cx="282" cy="318" rx="12" ry="22" fill="' + sk2 + '"></ellipse>' +
-      '<circle cx="106" cy="350" r="9" stroke="#D4A64A" stroke-width="4" fill="none"></circle><circle cx="284" cy="350" r="9" stroke="#D4A64A" stroke-width="4" fill="none"></circle>' +
+      '<path d="M150 560 C160 650 166 744 170 960 M240 560 C230 650 224 744 220 960" stroke="' + shade(cg2, .15) + '" stroke-width="2" stroke-dasharray="3 5" fill="none"></path></g>' +
+      '<g' + HS + '>' +
+            '<circle cx="114" cy="352" r="8" stroke="#D8AA48" stroke-width="4.5" fill="none"></circle><circle cx="276" cy="352" r="8" stroke="#D8AA48" stroke-width="4.5" fill="none"></circle>' +
       '<path d="' + FP + '" fill="url(#' + p + 'f)"></path>' +
-      '<path d="M134 280 Q156 ' + BR[1] + ' 182 275" stroke="' + shade(hair, .1) + '" stroke-width="' + BR[0] + '" stroke-linecap="round" fill="none"></path>' +
-      '<path d="M208 275 Q234 ' + BR[1] + ' 256 280" stroke="' + shade(hair, .1) + '" stroke-width="' + BR[0] + '" stroke-linecap="round" fill="none"></path>' +
-      (crease ? '<path d="M139 296 Q158 ' + (eT - 6) + ' 179 294" stroke="' + sk3 + '" stroke-width="2" fill="none" opacity=".45"></path><path d="M211 294 Q232 ' + (eT - 6) + ' 251 296" stroke="' + sk3 + '" stroke-width="2" fill="none" opacity=".45"></path>' : '') +
+      '<path d="M' + (LX - 23) + ' 281 Q' + (LX - 2) + ' ' + (BR[1] + 1) + ' ' + (LX + 22) + ' 277" stroke="' + shade(hair, .12) + '" stroke-width="' + (BR[0] * .85) + '" stroke-linecap="round" fill="none"></path>' +
+      '<path d="M' + (RX - 22) + ' 277 Q' + (RX + 2) + ' ' + (BR[1] + 1) + ' ' + (RX + 23) + ' 281" stroke="' + shade(hair, .12) + '" stroke-width="' + (BR[0] * .85) + '" stroke-linecap="round" fill="none"></path>' +
+      (crease ? '<path d="M' + (LX - 18) + ' 294 Q' + LX + ' ' + (eT - 9) + ' ' + (LX + 19) + ' 292" stroke="' + sk3 + '" stroke-width="2" fill="none" opacity=".35"></path><path d="M' + (RX - 19) + ' 292 Q' + RX + ' ' + (eT - 9) + ' ' + (RX + 18) + ' 294" stroke="' + sk3 + '" stroke-width="2" fill="none" opacity=".35"></path>' : '') +
       '<g' + A("eyes") + '>' +
-        '<path d="' + eyeL + '" fill="#FBF8F4"></path><path d="' + eyeR + '" fill="#FBF8F4"></path>' +
-        '<g' + A("pupils") + '>' +
-          '<g clip-path="url(#' + p + 'l)"><circle cx="158" cy="302" r="9.5" fill="#4A2E1E"></circle><circle cx="158" cy="302" r="4.5" fill="#120B08"></circle><circle cx="161" cy="298.5" r="2.6" fill="#fff"></circle></g>' +
-          '<g clip-path="url(#' + p + 'r)"><circle cx="232" cy="302" r="9.5" fill="#4A2E1E"></circle><circle cx="232" cy="302" r="4.5" fill="#120B08"></circle><circle cx="235" cy="298.5" r="2.6" fill="#fff"></circle></g>' +
-        '</g>' +
-        '<path d="M134 303Q158 ' + eL + ' 182 302" stroke="#2A1A14" stroke-width="3" fill="none" stroke-linecap="round"></path><path d="M208 302Q232 ' + eL + ' 256 303" stroke="#2A1A14" stroke-width="3" fill="none" stroke-linecap="round"></path>' +
+        '<path d="' + eyeL + '" fill="#FCFAF7"></path><path d="' + eyeR + '" fill="#FCFAF7"></path>' +
+        '<g' + A("pupils") + '>' + iris(LX, "l") + iris(RX, "r") + '</g>' +
+        lash(LX, -1) + lash(RX, 1) +
       '</g>' +
-      '<path d="M140 316 Q158 322 176 316" stroke="' + sk2 + '" stroke-width="2" fill="none" opacity=".6"></path><path d="M214 316 Q232 322 250 316" stroke="' + sk2 + '" stroke-width="2" fill="none" opacity=".6"></path>' +
-      '<ellipse cx="146" cy="346" rx="20" ry="12" fill="#E07B6F" opacity=".16"></ellipse><ellipse cx="244" cy="346" rx="20" ry="12" fill="#E07B6F" opacity=".16"></ellipse>' +
-      '<path d="M197 308 Q192 336 186 346" stroke="' + sk3 + '" stroke-width="3" fill="none" stroke-linecap="round" opacity=".45"></path>' +
-      '<path d="M' + (195 - nw) + ' 350 Q' + (195 - nw + 6) + ' 356 195 354 Q' + (195 + nw - 6) + ' 356 ' + (195 + nw) + ' 350" stroke="' + sk3 + '" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"></path>' +
-      (nw > 12 ? '<path d="M' + (195 - nw) + ' 350 q-4 -7 2 -12 M' + (195 + nw) + ' 350 q4 -7 -2 -12" stroke="' + sk3 + '" stroke-width="2.5" fill="none" stroke-linecap="round" opacity=".45"></path>' : '') +
-      '<g' + A("smile") + '><path d="M' + (195 - lw) + ' 374 Q182 ' + lt + ' 195 ' + (lt + 3) + ' Q208 ' + lt + ' ' + (195 + lw) + ' 374 Q208 380 195 379 Q182 380 ' + (195 - lw) + ' 374Z" fill="' + lip + '"></path><path d="M' + (197 - lw) + ' 375 Q195 ' + lb + ' ' + (193 + lw) + ' 375 Q195 ' + lm + ' ' + (197 - lw) + ' 375Z" fill="' + lip2 + '"></path><path d="M' + (191 - lw) + ' 372 Q' + (195 - lw) + ' 376 ' + (197 - lw) + ' 375 M' + (199 + lw) + ' 372 Q' + (195 + lw) + ' 376 ' + (193 + lw) + ' 375" stroke="' + sk3 + '" stroke-width="2" fill="none" opacity=".5"></path></g>' +
-      (live ? '<g' + A("mouth") + '><ellipse cx="195" cy="378" rx="19" ry="12" fill="#4E1F1F" stroke="' + lip + '" stroke-width="5"></ellipse><rect x="182" y="368" width="26" height="5" rx="2" fill="#F6F1EA"></rect></g>' : '') +
-      front + '</g></g>';
-    return room + person;
+      '<ellipse cx="' + (LX - 4) + '" cy="346" rx="30" ry="20" fill="url(#' + p + 'k)"></ellipse><ellipse cx="' + (RX + 4) + '" cy="346" rx="30" ry="20" fill="url(#' + p + 'k)"></ellipse>' +
+      '<path d="M' + (195 - nw * .55) + ' 349 Q195 355 ' + (195 + nw * .55) + ' 349" stroke="' + sk3 + '" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".5"></path>' +
+      '<g' + A("smile") + '>' + (function(){
+        var lw = 21 + (lf > 1 ? 3 : 0) - (lf < 1 ? 2 : 0);
+        return '<path d="M' + (195 - lw) + ' 377 Q' + (195 - lw * .5) + ' ' + (367 - 3 * lf) + ' 195 ' + (371 - lf) + ' Q' + (195 + lw * .5) + ' ' + (367 - 3 * lf) + ' ' + (195 + lw) + ' 377 Q195 380 ' + (195 - lw) + ' 377Z" fill="' + lipc + '"></path>' +
+          '<path d="M' + (195 - lw + 3) + ' 378 Q195 ' + (387 + 8 * lf) + ' ' + (195 + lw - 3) + ' 378 Q195 381 ' + (195 - lw + 3) + ' 378Z" fill="' + lip2 + '"></path>' +
+          '<path d="M' + (195 - lw - 4) + ' 374 Q195 384 ' + (195 + lw + 4) + ' 374" stroke="' + lipLine + '" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"></path>';
+      })() + '</g>' +
+      (live ? '<g' + A("mouth") + '><ellipse cx="195" cy="380" rx="15" ry="10" fill="#6A2830" stroke="' + lipc + '" stroke-width="4.5"></ellipse><rect x="185" y="372" width="20" height="4" rx="2" fill="#F6F1EA"></rect></g>' : '') +
+      front + '</g></g></g>';
+    return defs + room + person;
   }
-  function portrait(o){ return '<svg viewBox="62 130 266 266" aria-hidden="true">' + faceMarkup(o, false) + '</svg>'; }
+  function portrait(o){ return '<svg viewBox="22 118 346 346" aria-hidden="true">' + faceMarkup(o, false, true) + '</svg>'; }
   /* Hana uses a plain default profile picture (a simple friendly bot on a rounded square), so she reads as the app's guide, not a person (colored to match the app) */
   var HANA_AV = '<svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="#343C6E"></rect><path d="M50 22 V30" stroke="#AEB8FF" stroke-width="4" stroke-linecap="round"></path><circle cx="50" cy="19" r="5" fill="#2FBF71"></circle><rect x="22" y="30" width="56" height="44" rx="18" fill="#AEB8FF"></rect><rect x="15" y="45" width="7" height="14" rx="3.5" fill="#AEB8FF"></rect><rect x="78" y="45" width="7" height="14" rx="3.5" fill="#AEB8FF"></rect><rect x="30" y="40" width="40" height="24" rx="12" fill="#1C2140"></rect><circle cx="41" cy="52" r="4.5" fill="#AEB8FF"></circle><circle cx="59" cy="52" r="4.5" fill="#AEB8FF"></circle></svg>';
   function paintHana(){ document.querySelectorAll("[data-hana]").forEach(function(el){ el.innerHTML = HANA_AV; el.style.borderRadius = "38%"; }); }
@@ -1047,15 +1134,16 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function renderRecent(){
     var box = $("recent"); box.innerHTML = "";
-    if (!S.calls.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = "No calls yet. Tap the green button to video call " + S.p.name + "."; box.appendChild(e); return; }
+    if (!S.calls.length) { var e = document.createElement("div"); e.className = "empty"; e.textContent = "No calls or saved chats yet. Call " + S.p.name + ", or save a chat to keep its Korean here."; box.appendChild(e); return; }
     S.calls.forEach(function(c){
       var b = document.createElement("button"); b.className = "rc";
       b.innerHTML = '<span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></span><span style="flex:1;min-width:0"><span class="nm" style="font-size:15px"></span><span class="sub" style="display:block"></span></span>';
+      if (c.kind === "msg") { var ic = b.querySelector(".ic"); ic.classList.add("msg"); ic.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg>'; }
       var t = c.sum && c.sum.title ? (c.practice ? "Practice · " + c.sum.title.replace(/^Practice · /, "") : c.sum.title) : (c.practice ? c.title : "Call with " + c.name);
 
       b.querySelector(".nm").textContent = t; b.querySelector(".nm").classList.add("one"); b.querySelector(".nm").style.display = "block";
       var sb = b.querySelector(".sub"); sb.classList.add("one");
-      sb.textContent = (!c.sum && c.sumState === "busy") ? "Organizing your call…" : (c.practice ? "Practice call · " : "Video call · ") + c.dur + " · " + whenLabel(c.when);
+      sb.textContent = (!c.sum && c.sumState === "busy") ? (c.kind === "msg" ? "Organizing your chat…" : "Organizing your call…") : c.kind === "msg" ? "Saved chat · " + c.lines.length + " messages · " + whenLabel(c.when) : (c.practice ? "Practice call · " : "Video call · ") + c.dur + " · " + whenLabel(c.when);
       if (!c.sum && c.sumState !== "busy" && c.sumState !== "err" && c.lines && c.lines.length) setTimeout(function(){ summarize(c); }, 50);
       b.addEventListener("click", function(){ openLog(c, false); }); box.appendChild(b);
     });
@@ -1064,6 +1152,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("hanaBtn2").addEventListener("click", function(){ openHana("settings"); });
   $("callBtn").addEventListener("click", startCall);
   function openConn(){ $("sKey").value = S.apiKey; $("sModel").value = S.model; setEngine(); $("connSheet").hidden = false; }
+  $("themeBtn").addEventListener("click", function(){
+    var light = document.documentElement.getAttribute("data-theme") !== "light";
+    if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
+    try { localStorage.setItem("between-theme", light ? "light" : "dark"); } catch(e) {}
+    toast(light ? "Light mode on" : "Dark mode on");
+  });
   $("gear").addEventListener("click", openConn);
   $("wConn").addEventListener("click", openConn);
   $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
@@ -1125,7 +1219,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var p = S.p;
     $("chAv").innerHTML = portrait(friendLook()); $("chName").textContent = p.name; $("chCall").setAttribute("aria-label", "Video call " + p.name);
     if (!S.chat.length) { S.chat.push({me:false, text:"Hi! 반가워요. Text me anytime, even with the same question twice. You can also send me a photo of any document."}); store(); }
-    $("chMsgs").innerHTML = ""; S.chat.forEach(renderMsg); updateDocHint();
+    $("chMsgs").innerHTML = ""; S.chat.forEach(renderMsg); updateDocHint(); saveChipRefresh();
     show("chat"); setTimeout(function(){ $("chIn").focus(); }, 50);
   }
   function chatHistory(){
@@ -1143,13 +1237,13 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     text = String(text || "").trim();
     if (pending) { sendDoc(text); return; }
     if (!text || chBusy) return;
-    chBusy = true; S.chat.push({me:true, text:text}); store(); chBubble(true, text); updateDocHint();
+    chBusy = true; S.chat.push({me:true, text:text}); store(); saveChipRefresh(); chBubble(true, text); updateDocHint();
     var t = typingDot(), b = null;
     ask(chatRules(), chatHistory(), {onText:function(tx){ if (!b) { t.remove(); b = chBubble(false, ""); } b.textContent = tx; scrollChat(); }})
       .then(function(reply){
         reply = String(reply || "").trim() || "…";
         t.remove(); if (!b) b = chBubble(false, ""); b.textContent = reply;
-        S.chat.push({me:false, text:reply}); if (S.chat.length > 60) S.chat = S.chat.slice(-60); store(); chBusy = false;
+        S.chat.push({me:false, text:reply}); if (S.chat.length > 60) S.chat = S.chat.slice(-60); store(); chBusy = false; saveChipRefresh();
       }, function(e){ t.remove(); if (b) b.remove(); chBusy = false; chError(e); });
   }
 
@@ -1203,9 +1297,35 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       t.remove(); r = r || {}; chBusy = false;
       if (r.say) { S.chat.push({me:false, text:String(r.say)}); chBubble(false, String(r.say)); }
       var doc = {title:r.title, what:r.what, todo:Array.isArray(r.todo) ? r.todo.map(String) : [], deadline:r.deadline, words:Array.isArray(r.words) ? r.words : [], check:r.check, translation:r.translation};
-      S.chat.push({me:false, doc:doc}); if (S.chat.length > 60) S.chat = S.chat.slice(-60); store(); docCard(doc);
+      S.chat.push({me:false, doc:doc}); if (S.chat.length > 60) S.chat = S.chat.slice(-60); store(); docCard(doc); saveChipRefresh();
     }, function(e){ t.remove(); chBusy = false; chError(e); });
   }
+
+  /* save a message thread to Recent, organized like a call (Korean to say, words, steps) */
+  function chatLine(m){ return {me:!!m.me, text: m.doc ? "(Document: " + (m.doc.title || "") + ") " + (m.doc.what || "") + (m.doc.todo && m.doc.todo.length ? " To do: " + m.doc.todo.join("; ") : "") : m.img ? "(sent a photo of a document) " + (m.text || "") : String(m.text || "")}; }
+  function saveChat(){
+    if (chBusy) return;
+    var fresh = S.chat.filter(function(m, i){ return !m.saved && !(i === 0 && !m.me && /^Hi! 반가워요/.test(m.text || "")); });
+    if (!fresh.some(function(m){ return !m.me; })) { toast("Nothing new to save yet. Ask " + S.p.name + " something first."); return; }
+    var firstMe = fresh.filter(function(m){ return m.me && m.text; })[0];
+    var c = {id:"m" + Date.now(), kind:"msg", name:S.p.name, dur:"", lines:fresh.map(chatLine), when:new Date().toISOString(), practice:false, follow:[], ticks:{},
+      title: firstMe ? firstMe.text.slice(0, 36) + (firstMe.text.length > 36 ? "…" : "") : "Saved chat"};
+    fresh.forEach(function(m){ m.saved = true; });
+    S.calls.unshift(c); if (S.calls.length > 20) S.calls = S.calls.slice(0, 20); store(); renderRecent(); saveChipRefresh();
+    openLog(c, true); summarize(c);
+  }
+  function saveChipRefresh(){
+    var box = $("chMsgs"); box.querySelectorAll(".savechip").forEach(function(x){ x.remove(); });
+    var last = S.chat[S.chat.length - 1]; if (!last || last.me) return;
+    var txt = last.doc ? JSON.stringify(last.doc) : String(last.text || "");
+    if (!/[가-힣]/.test(txt) || S.chat.length < 2) return;
+    var b = document.createElement("button"); b.type = "button"; b.className = "savechip" + (last.saved ? " done" : "");
+    b.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"></path></svg><span></span>';
+    b.querySelector("span").textContent = last.saved ? "Saved to Recent" : "Save this Korean to Recent";
+    b.addEventListener("click", function(){ if (!last.saved) saveChat(); else { var c = S.calls.filter(function(x){ return x.kind === "msg"; })[0]; if (c) openLog(c, false); } });
+    box.appendChild(b); scrollChat();
+  }
+  $("chSave").addEventListener("click", saveChat);
   $("chForm").addEventListener("submit", function(e){ e.preventDefault(); var v = $("chIn").value; $("chIn").value = ""; chSend(v); });
   $("chBack").addEventListener("click", function(){ show("contacts"); });
   $("chCall").addEventListener("click", function(){ startCall(); });
@@ -1563,10 +1683,10 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var IC_PIN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"></path><circle cx="12" cy="9.5" r="2.5"></circle></svg>';
   function renderSum(c){
     var box = $("lgSum"); box.innerHTML = "";
-    if (c.sumState === "busy" && !c.sum) { box.innerHTML = '<div class="organizing"><span class="dots"><b></b><b></b><b></b></span>Organizing your call…</div>'; return; }
+    if (c.sumState === "busy" && !c.sum) { box.innerHTML = '<div class="organizing"><span class="dots"><b></b><b></b><b></b></span>' + (c.kind === "msg" ? "Organizing your chat…" : "Organizing your call…") + '</div>'; return; }
     if (!c.sum) {
-      var e = el("div", "organizing", c.sumState === "err" ? "Couldn't organize this call. " : "No summary yet. ");
-      var r = el("button", "", "Try again"); r.style.cssText = "color:#AEB8FF;font-weight:600"; r.addEventListener("click", function(){ summarize(c); }); e.appendChild(r); box.appendChild(e); return;
+      var e = el("div", "organizing", c.sumState === "err" ? (c.kind === "msg" ? "Couldn't organize this chat. " : "Couldn't organize this call. ") : "No summary yet. ");
+      var r = el("button", "", "Try again"); r.style.cssText = "color:var(--accent);font-weight:600"; r.addEventListener("click", function(){ summarize(c); }); e.appendChild(r); box.appendChild(e); return;
     }
     var m = c.sum;
     box.appendChild(el("p", "sumline", m.summary || c.title));
@@ -1604,7 +1724,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     }
     /* 3. Korean from this call */
     if (m.words.length) {
-      var w3 = el("div", "words"); w3.appendChild(el("span", "wl", "Korean from this call"));
+      var w3 = el("div", "words"); w3.appendChild(el("span", "wl", c.kind === "msg" ? "Korean from this chat" : "Korean from this call"));
       m.words.forEach(function(x){ var sp = el("span", "wc", x.ko + (x.meaning ? " · " + x.meaning : "")); sp.lang = "ko"; w3.appendChild(sp); });
       box.appendChild(w3);
     }
@@ -1623,18 +1743,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     $("lgAv").innerHTML = portrait(friendLook());
     $("lgName").textContent = c.title;
     var day = new Date(c.when).toDateString() === new Date().toDateString() ? "Today" : new Date(c.when).toLocaleDateString();
-    $("lgMeta").textContent = (c.practice ? "Practice call" : "Video call") + " with " + c.name + " · " + day + " " + hhmm(c.when) + " · " + c.dur;
+    $("lgMeta").textContent = c.kind === "msg" ? "Saved from messages with " + c.name + " · " + day + " " + hhmm(c.when) : (c.practice ? "Practice call" : "Video call") + " with " + c.name + " · " + day + " " + hhmm(c.when) + " · " + c.dur;
     $("lgPractice").hidden = !!c.practice;
-    $("lgFollowBtn").querySelector("small").textContent = c.name + " remembers this call";
+    $("lgFollowBtn").querySelector("small").textContent = c.name + (c.kind === "msg" ? " remembers this chat" : " remembers this call");
     renderSum(c);
     $("lgFullSum").textContent = "Full conversation (" + c.lines.length + (c.lines.length === 1 ? " message)" : " messages)");
     var ln = $("lgLines"); ln.innerHTML = "";
     c.lines.forEach(function(l){ ln.appendChild(el("div", "m " + (l.me ? "u" : "h"), l.text)); });
     $("lgFull").open = false;
-    $("lgFollowBtn").querySelector("small").textContent = c.follow.length ? (function(n){ return "Continue · " + n + (n === 1 ? " question" : " questions") + " so far"; })(c.follow.filter(function(m){ return m.me; }).length) : c.name + " remembers this call";
+    $("lgFollowBtn").querySelector("small").textContent = c.follow.length ? (function(n){ return "Continue · " + n + (n === 1 ? " question" : " questions") + " so far"; })(c.follow.filter(function(m){ return m.me; }).length)   : c.name + (c.kind === "msg" ? " remembers this chat" : " remembers this call");
     show("log");
     $("lgBody").scrollTop = 0;
-    if (fresh) toast("Saved to Recent calls");
+    if (fresh) toast(c.kind === "msg" ? "Saved to Recent. Your Korean is ready to use." : "Saved to Recent calls");
     if (!c.sum && c.sumState !== "busy" && c.lines.length) summarize(c);
   }
   $("lgBack").addEventListener("click", function(){ curLog = null; show("contacts"); });
@@ -1644,7 +1764,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var c = curLog; if (!c) return;
     $("fuAv").innerHTML = portrait(friendLook()); $("fuName").textContent = "Follow-up with " + c.name; $("fuSub").textContent = "About: " + c.title;
     var fw = $("lgFollow"); fw.innerHTML = "";
-    fw.appendChild(el("div", "mark", c.name + " remembers your call about " + c.title));
+    fw.appendChild(el("div", "mark", c.name + " remembers your " + (c.kind === "msg" ? "chat" : "call") + " about " + c.title));
     if (!c.follow.length) fw.appendChild(el("div", "m h", "What happened? Tell me what you need, or send me a photo of the paper they gave you."));
     c.follow.forEach(function(m){ if (m.doc) docCard(m.doc, fw); else if (m.img) picBubble(m, fw); else fw.appendChild(el("div", "m " + (m.me ? "u" : "h"), m.text)); });
     lgPending = null; $("lgPrev").hidden = true; $("lgIn").value = "";
