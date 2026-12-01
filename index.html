@@ -260,6 +260,8 @@ input,select{font:inherit;color:var(--fg)}
 .cap.me{font-size:15px;color:#D9DCFF;background:rgba(40,46,90,.66)}
 .cap.old{opacity:.6;font-size:14px}
 .state{display:flex;justify-content:center}
+.donebtn{align-self:center;height:46px;padding:0 22px;border-radius:23px;background:var(--go,#2FBF71);color:#07130C;font-size:16px;font-weight:700;display:flex;align-items:center;gap:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:rise .25s ease-out both}
+.donebtn[hidden]{display:none}
 .modes{display:flex;flex-direction:column;gap:8px;align-items:center;animation:rise .3s ease-out both}
 .mode{min-width:240px;height:46px;padding:0 18px;border-radius:23px;background:rgba(243,244,249,.94);color:#0E1120;font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px}
 .topics{display:flex;flex-direction:column;gap:8px;align-items:center;animation:rise .3s ease-out both}
@@ -554,6 +556,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
         <span class="hint2">Or just ask out loud</span>
       </div>
       <div class="state" id="state"></div>
+      <button class="donebtn" id="doneBtn" type="button" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"></path></svg>Done, send</button>
       <div class="note" id="note" hidden></div>
       <form class="typebar" id="typebar" hidden>
         <label for="msg" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Message</label>
@@ -798,7 +801,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function dStart(){ if (!dict) return; try { dict.start().catch(function(){ if (dTarget && dTarget.btn) dTarget.btn.classList.remove("on"); if (dTarget === "call" && on && !busy && !speaking) state(""); }); } catch(e) {} }
   function dStop(){ if (dict) { try { dict.stop().catch(function(){}); } catch(e) {} } }
   function callAccepting(){ return on && !busy && !speaking && !muted && !typing && $("ringing").hidden && Date.now() - speakEndAt > 700; }
-  function armSend(){ clearTimeout(dTimer); dTimer = setTimeout(function(){ var t = dBuf.trim(); dBuf = ""; interim = ""; if (t && callAccepting()) send(t); else renderCaps(); }, 1400); }
+  function armSend(){ syncDone(); }
   function wireDict(){
     dict.onPartial(function(e){
       if (dTarget === "call") { if (!callAccepting()) return; interim = (dBuf + e.text).trim(); renderCaps(); if (e.text) armSend(); }
@@ -1361,13 +1364,14 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function face(c){ $("face").setAttribute("class", c || ""); }
   function note(t){ $("note").textContent = t || ""; $("note").hidden = !t; }
   function state(k){
-    var el = $("state");
-    if (k === "listen") el.innerHTML = '<span><span class="bars"><b></b><b></b><b></b><b></b></span>Listening</span>';
+    var el = $("state"); try { syncDone(); } catch(e) {}
+    if (k === "listen") el.innerHTML = '<span><span class="bars"><b></b><b></b><b></b><b></b></span>Listening · tap Done when you finish</span>';
     else if (k === "think") { el.innerHTML = '<span><span class="dots"><b></b><b></b><b></b></span><em style="font-style:normal"></em></span>'; el.querySelector("em").textContent = S.p.name + " is thinking"; }
     else if (k === "muted") el.innerHTML = "<span>You are muted</span>";
     else el.innerHTML = "";
   }
   function renderCaps(stream){
+    try { syncDone(); } catch(e) {}
     var box = $("caps"); box.innerHTML = ""; if (!showCaps) return;
     var items = lines.slice(-2).map(function(l){ return {me:l.me, text:l.text, en:l.en}; });
     if (stream != null) items = items.concat([{me:false, text:stream}]).slice(-2);
@@ -1609,18 +1613,28 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     if (!on || busy || speaking || muted || typing || micBlocked || recOn) { if (on && !busy && !speaking) state(muted ? "muted" : ""); return; }
     if (!SR) { micBlocked = true; return; }
     try {
-      rec = new SR(); rec.lang = micLang(); rec.interimResults = true; rec.continuous = false; heard = "";
-      rec.onresult = function(e){ var s = ""; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; heard = s; interim = s; renderCaps(); };
+      rec = new SR(); rec.lang = micLang(); rec.interimResults = true; rec.continuous = true; heard = "";
+      rec.onresult = function(e){ var s = ""; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; heard = s; interim = (turnText + " " + s).trim(); renderCaps(); };
       rec.onerror = function(e){ if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { micBlocked = true; } };
       rec.onend = function(){
-        recOn = false; interim = ""; var s = heard.trim(); heard = "";
-        if (s && on && !muted) { send(s); return; }
-        renderCaps(); if (on && !busy && !speaking) setTimeout(listen, 250);
+        recOn = false; turnText = (turnText + " " + heard).trim(); heard = "";
+        if (doneAsked) { doneAsked = false; var t = turnText; turnText = ""; interim = ""; if (t && on && !muted) { send(t); return; } }
+        interim = turnText; renderCaps(); if (on && !busy && !speaking) setTimeout(listen, 250);
       };
       rec.start(); recOn = true; face("listening"); state("listen");
     } catch(e) { recOn = false; }
   }
-  function stopListening(){ if (rec && recOn) { try { rec.abort(); } catch(e) {} } recOn = false; interim = ""; if (!busy) face(mood); }
+  /* The user's turn stays open while they talk; they tap Done when they have finished. */
+  var turnText = "", doneAsked = false;
+  function pendingTurn(){ return dict ? (dBuf + " " + (interim || "")).trim() : (turnText + " " + heard).trim(); }
+  function syncDone(){ var b = $("doneBtn"); if (!b) return; b.hidden = !(on && !busy && !speaking && !muted && !typing && (dict ? dBuf.trim() || interim : (turnText + heard).trim())); }
+  $("doneBtn").addEventListener("click", function(){
+    if (dict) { var t = (interim || dBuf || "").trim(); dBuf = ""; interim = ""; this.hidden = true; if (t && callAccepting()) send(t); else renderCaps(); return; }
+    this.hidden = true;
+    if (rec && recOn) { doneAsked = true; try { rec.stop(); } catch(e) {} return; }
+    var t2 = turnText.trim(); turnText = ""; interim = ""; if (t2) send(t2);
+  });
+  function stopListening(){ if (rec && recOn) { try { rec.abort(); } catch(e) {} } recOn = false; interim = ""; turnText = ""; heard = ""; doneAsked = false; if (!busy) face(mood); }
   function setMuted(m){
     muted = m; var btn = $("muteBtn");
     if (dict && on) { if (m) { clearTimeout(dTimer); dBuf = ""; interim = ""; dStop(); } else { dTarget = "call"; dBuf = ""; dStart(); } }
