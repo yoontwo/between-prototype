@@ -1356,7 +1356,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       "Purpose: you are here for practical help with everyday tasks in Korea, not general chatting. If the user shares a worry, acknowledge it kindly in one sentence, then ask what you can help them do about it.\n" +
       focus +
       MED_FACTS +
-      "Language: answer in the language the user uses. If they speak " + p.lang + ", you may answer in " + p.lang + ".\n" +
+      "Language: answer in the language the user uses. If they speak " + p.lang + ", you may answer in " + p.lang + ". Write each reply in one language only; do not add a translation of your own reply in parentheses. The only exception is a Korean sentence for the user to say, which you follow with its short meaning.\n" +
       "The user's words may come from speech recognition and contain errors; guess the meaning kindly. Never claim to be a real person; if asked, say you are an AI friend made for them.\n" +
       "Format: plain spoken words only. Usually one or two short sentences, about 30 words at most; this is a live call, so give one step at a time and let the user ask for more. No lists, markdown, emoji, or stage directions.";
   }
@@ -1586,7 +1586,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     renderTopics();
     var say = greetLine(), en = say === GREET_EN ? "" : GREET_EN;
     history.push({role:"user", content:"(The video call just connected.)"});
-    history.push({role:"assistant", content: say + (en ? " (" + en + ")" : "")});
+    history.push({role:"assistant", content: say});
     lines.push({me:false, text:say, en:en});
     renderCaps(); $("topics").hidden = false;
     speak(say, function(){ if (on) listen(); }, en ? (S.p.voice || "en-US") : "en-US");
