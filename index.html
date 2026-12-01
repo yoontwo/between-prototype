@@ -582,6 +582,10 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
           <span class="hint">The key stays in this browser only. Use a demo key and delete it after the presentation.</span>
         </label>
+        <label class="field" for="sEl">ElevenLabs API key (optional)
+          <input id="sEl" type="password" placeholder="Optional" autocomplete="off">
+          <span class="hint">With this key, your friend speaks in a natural ElevenLabs voice. If it fails or runs out, the browser voice is used.</span>
+        </label>
         <label class="field" for="sModel">Model<select id="sModel"><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option></select></label>
       </div>
       <button class="big" id="connSave">Save</button>
@@ -627,14 +631,17 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var DEFAULT_P = {name:"", country:"", lang:"", voice:"", look:"teal", skin:"fair", hair:"black", style:"bob",
     hard:"", tone:"warm and casual, like a close friend", talk:"mostly English with easy Korean phrases", about:"", user:""};
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
-  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", apiKey:"", model:"claude-haiku-5-5"};
+  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", apiKey:"", model:"claude-haiku-5-5", elKey:""};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
   try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
   /* a shared link can carry the key after #key= : it is saved in this browser and removed from the address bar */
   try {
     var hk = (location.hash.match(/[#&]key=([^&]+)/) || [])[1];
-    if (hk) { S.apiKey = decodeURIComponent(hk).trim(); store(); window.history.replaceState(null, "", location.pathname + location.search); }
+    var ek = (location.hash.match(/[#&]elkey=([^&]+)/) || [])[1];
+    if (hk) S.apiKey = decodeURIComponent(hk).trim();
+    if (ek) S.elKey = decodeURIComponent(ek).trim();
+    if (hk || ek) { store(); window.history.replaceState(null, "", location.pathname + location.search); }
   } catch(e) {}
 
   /* ---------- characters: a cozy room, a cardigan, a warm face (style of the reference images) ---------- */
@@ -1151,7 +1158,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("hanaBtn").addEventListener("click", function(){ openHana("settings"); });
   $("hanaBtn2").addEventListener("click", function(){ openHana("settings"); });
   $("callBtn").addEventListener("click", startCall);
-  function openConn(){ $("sKey").value = S.apiKey; $("sModel").value = S.model; setEngine(); $("connSheet").hidden = false; }
+  function openConn(){ $("sKey").value = S.apiKey; $("sEl").value = S.elKey || ""; $("sModel").value = S.model; setEngine(); $("connSheet").hidden = false; }
   $("themeBtn").addEventListener("click", function(){
     var light = document.documentElement.getAttribute("data-theme") !== "light";
     if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
@@ -1160,10 +1167,10 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   });
   $("gear").addEventListener("click", openConn);
   $("wConn").addEventListener("click", openConn);
-  $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
+  $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
   $("connSheet").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
   $("resetBtn").addEventListener("click", function(){
-    S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.model = $("sModel").value; store();
+    S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store();
     S.calls = []; store(); $("connSheet").hidden = true; show("welcome");
   });
   $("wStart").addEventListener("click", function(){ openHana("onboard"); });
@@ -1406,11 +1413,42 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     out.forEach(function(seg){ (seg.text.match(/[^.!?。？！]+[.!?。？！]*\s*/g) || [seg.text]).forEach(function(t){ if (t.trim()) res.push({ko:seg.ko, text:t}); }); });
     return res;
   }
+  /* ElevenLabs: one natural multilingual voice reads the whole reply (Korean and the home language alike). */
+  var EL_VOICES = ["EXAVITQu4vr4xnSDxMaL", "XrExE9yKIg1WjnnlVkGX", "cgSgspJ2msm6clMCkdW9", "pFZP5JQG7iQjIQuC4Bku", "XB0fDUnXU5powFXDhCwa", "21m00Tcm4TlvDq8ikWAM"];
+  var elAudio = null, elDead = false;
+  function elVoice(){ var h = 0, k = S.p.name || "x"; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return EL_VOICES[h % EL_VOICES.length]; }
+  function elCanUse(){ return !!S.elKey && !elDead && !sampleFn && window.Audio; }
+  function elSpeak(text, onStart, onEnd, onFail){
+    var ctrl = new AbortController(), stopped = false;
+    fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elVoice() + "?output_format=mp3_44100_64", {
+      method:"POST", signal:ctrl.signal,
+      headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
+      body: JSON.stringify({text:text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}})
+    }).then(function(r){
+      if (!r.ok) { if (r.status === 401 || r.status === 402 || r.status === 403 || r.status === 429) elDead = r.status !== 429 ? true : elDead; throw new Error("el " + r.status); }
+      return r.blob();
+    }).then(function(b){
+      if (stopped) return;
+      var url = URL.createObjectURL(b); elAudio = new Audio(url);
+      elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio = null; onEnd(); };
+      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio = null; onFail(); };
+      var pl = elAudio.play(); if (pl && pl.catch) pl.catch(function(){ elAudio = null; onFail(); });
+      if (onStart) onStart();
+    }).catch(function(){ if (!stopped) onFail(); });
+    return function(){ stopped = true; try { ctrl.abort(); } catch(e) {} if (elAudio) { try { elAudio.pause(); } catch(e) {} elAudio = null; } };
+  }
+  var elStop = null;
   var speakToken = 0, speaking = false;
   function speak(text, done, forceLang){
-    var token = ++speakToken; speaking = true;
+    var token = ++speakToken; speaking = true; if (elStop) { elStop(); elStop = null; }
     var finish = function(){ if (token !== speakToken) return; speaking = false; speakEndAt = Date.now(); face(mood); if (done) done(); };
     face("talking");
+    if (elCanUse()) {
+      elStop = elSpeak(text, null, function(){ elStop = null; finish(); }, function(){ elStop = null; if (token !== speakToken) return; browserSpeak(); });
+      return;
+    }
+    browserSpeak();
+    function browserSpeak(){
     if (!window.speechSynthesis) { setTimeout(finish, Math.min(9000, 900 + text.length * 55)); return; }
     try { speechSynthesis.cancel(); } catch(e) {}
     var segs = splitScripts(text), i = 0, other = forceLang || (S.mic === "home" ? (S.p.voice || "en-US") : "en-US");
@@ -1425,8 +1463,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       u.onend = u.onerror = function(){ if (moved) return; moved = true; clearTimeout(guard); next(); };
       speechSynthesis.speak(u);
     })();
+    }
   }
-  function hush(){ speakToken++; speaking = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e) {} }
+  function hush(){ speakToken++; speaking = false; if (elStop) { elStop(); elStop = null; } try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e) {} }
 
   var TAPPED = " (I tapped this as a button. I haven't told you my exact question yet. Reply with one short, friendly question about what exactly I need. Don't explain or give steps yet.)";
   function turn(text, visible, tapped){
@@ -1733,6 +1772,10 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     if (c.sumState === "busy") { var u = el("div", "", "Updating…"); u.style.cssText = "font-size:12px;color:var(--muted)"; box.appendChild(u); }
   }
   function sayKo(text){
+    if (elCanUse()) { if (elStop) elStop(); try { speechSynthesis.cancel(); } catch(e) {} elStop = elSpeak(text, null, function(){ elStop = null; }, function(){ elStop = null; sayKoBrowser(text); }); return; }
+    sayKoBrowser(text);
+  }
+  function sayKoBrowser(text){
     if (!window.speechSynthesis) return;
     try { speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance(text); u.lang = "ko-KR"; var v = pickVoice("ko-KR"); if (v) u.voice = v; u.rate = .88; speechSynthesis.speak(u); } catch(e) {}
   }
