@@ -86,6 +86,8 @@ input,select{font:inherit;color:var(--fg)}
 .inbox input{flex:1;min-width:0;background:transparent;border:none;outline:none;height:100%;font-size:15px}
 .send{width:36px;height:36px;border-radius:18px;background:var(--line);display:flex;align-items:center;justify-content:center}
 .hmic{width:50px;height:50px;border-radius:25px;background:var(--accent);color:#0E1120;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hlang{flex:none;height:32px;padding:0 11px;border-radius:16px;background:var(--surface2);color:var(--fg);font-size:12.5px;display:flex;align-items:center;gap:5px}
+.hlang b{font-weight:600}
 .hmic.on{background:var(--stop);color:#fff;animation:ring 1.4s infinite}
 .mini{margin-top:12px;background:var(--surface);border-radius:16px;padding:10px 12px;display:flex;gap:12px;align-items:center}
 .mini .t{font-size:12px;line-height:1.45;color:#C9CDE0;min-width:0}
@@ -392,6 +394,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       <button class="back" id="hBack" aria-label="Back to contacts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <div class="av" style="width:40px;height:40px" data-hana></div>
       <div style="flex:1;min-width:0"><div class="nm" style="font-size:16px">Hana</div><div class="sub" id="hSub">Between guide · always here</div></div>
+      <button class="hlang" id="hLang" type="button" aria-label="Language you speak to Hana">🎤 <b id="hLangLabel">English</b></button>
     </div>
     <div class="pad" id="hMiniWrap"><div class="mini"><div class="av" style="width:46px;height:46px" id="hMiniAv"></div><div class="t" id="hMini"></div></div></div>
     <div class="msgs pad" id="hMsgs" aria-live="polite"></div>
@@ -589,6 +592,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
           <input id="sEl" type="password" placeholder="Optional" autocomplete="off">
           <span class="hint">With this key, your friend speaks in a natural ElevenLabs voice. If it fails or runs out, the browser voice is used.</span>
         </label>
+        <div style="display:flex;align-items:center;gap:10px"><button class="ghost" id="elTest" type="button" style="flex:none;padding:0 16px;height:40px">▶ Test voice</button><span class="hint" id="elStatus" style="flex:1">Not tested yet</span></div>
         <label class="field" for="sModel">Model<select id="sModel"><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option></select></label>
       </div>
       <button class="big" id="connSave">Save</button>
@@ -634,7 +638,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var DEFAULT_P = {name:"", country:"", lang:"", voice:"", look:"teal", skin:"fair", hair:"black", style:"bob",
     hard:"", tone:"warm and casual, like a close friend", talk:"mostly English with easy Korean phrases", about:"", user:""};
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
-  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", apiKey:"", model:"claude-haiku-5-5", elKey:""};
+  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", hmic:"en", apiKey:"", model:"claude-haiku-5-5", elKey:""};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
   try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
@@ -1085,20 +1089,40 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("hBack").addEventListener("click", function(){ if (!hBusy) { show("contacts"); } });
   /* tap-to-talk with Hana */
   var hRec = null;
+  /* Talk to Hana: tap the mic, speak as long as you need (the words appear in the box), tap again to send. */
+  var HLANGS = [["en", "en-US", "English"], ["ko", "ko-KR", "한국어"], ["dev", (navigator.language || "en-US"), "Device language"]];
+  function hLangCur(){ for (var i = 0; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) return HLANGS[i]; return HLANGS[0]; }
+  function hLangPaint(){ var c = hLangCur(); $("hLangLabel").textContent = c[0] === "dev" ? (function(){ try { return new Intl.DisplayNames([c[1]], {type:"language"}).of(c[1].split("-")[0]); } catch(e) { return c[1]; } })() : c[2]; }
+  hLangPaint();
+  $("hLang").addEventListener("click", function(){
+    var i = 0; for (; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) break;
+    S.hmic = HLANGS[(i + 1) % HLANGS.length][0]; store(); hLangPaint();
+    if (hOn) { hRestart = true; try { hRec && hRec.stop(); } catch(e) {} }
+  });
+  var hOn = false, hBase = "", hHeard = "", hRestart = false, hPh = $("hIn").placeholder;
+  function hStopUi(){ hOn = false; $("hMic").classList.remove("on"); $("hMic").setAttribute("aria-label", "Talk to Hana"); }
+  function hStartRec(){
+    hRec = new SR(); hRec.lang = hLangCur()[1]; hRec.interimResults = true; hRec.continuous = true; hHeard = "";
+    hRec.onresult = function(e){ var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; hHeard = t; $("hIn").value = (hBase + " " + t).trim(); };
+    hRec.onerror = function(e){ if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { hStopUi(); $("hIn").placeholder = "Voice isn't available here. Type instead."; } };
+    hRec.onend = function(){
+      hBase = (hBase + " " + hHeard).trim(); hHeard = "";
+      if (hOn || hRestart) { hRestart = false; try { hStartRec(); return; } catch(e) {} }
+      hStopUi(); var v = $("hIn").value.trim(); if (v && !hBusy) { $("hIn").value = ""; hSend(v); }
+    };
+    hRec.start();
+  }
   $("hMic").addEventListener("click", function(){
     var btn = this;
     if (dict) { dTap(btn, $("hIn"), function(){ var v = $("hIn").value.trim(); if (v) { $("hIn").value = ""; hSend(v); } }); return; }
-    if (btn.classList.contains("on")) { try { hRec && hRec.stop(); } catch(e) {} return; }
-    if (!SR) return;
-    var heard = "";
-    try {
-      hRec = new SR(); hRec.lang = micLang(); hRec.interimResults = true; hRec.continuous = false;
-      hRec.onresult = function(e){ var s = ""; for (var i = 0; i < e.results.length; i++) s += e.results[i][0].transcript; heard = s; $("hIn").value = s; };
-      hRec.onerror = function(){};
-      hRec.onend = function(){ btn.classList.remove("on"); if (heard.trim()) { $("hIn").value = ""; hSend(heard); } };
-      hRec.start(); btn.classList.add("on");
-    } catch(e) { btn.classList.remove("on"); }
+    if (hOn) { hOn = false; try { hRec && hRec.stop(); } catch(e) { hStopUi(); } return; }
+    if (!SR) { $("hIn").placeholder = "Voice isn't available in this browser. Type instead."; return; }
+    try { speechSynthesis.cancel(); } catch(e) {}
+    hBase = $("hIn").value.trim(); hOn = true; $("hIn").placeholder = "Listening… tap the mic again to send";
+    btn.classList.add("on"); btn.setAttribute("aria-label", "Stop and send");
+    try { hStartRec(); } catch(e) { hStopUi(); $("hIn").placeholder = hPh; }
   });
+  $("hForm").addEventListener("submit", function(){ if (hOn) { hOn = false; hBase = ""; hHeard = ""; try { hRec && hRec.abort(); } catch(e) {} hStopUi(); } $("hIn").placeholder = hPh; }, true);
 
   /* ======================= MEET ======================= */
   var MI = {
@@ -1422,6 +1446,13 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var elAudio = null, elDead = false;
   function elVoice(){ var h = 0, k = S.p.name || "x"; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return EL_VOICES[h % EL_VOICES.length]; }
   function elCanUse(){ return !!S.elKey && !elDead && !sampleFn && window.Audio; }
+  var elPlayer = null, elUnlocked = false, SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
+  function elStatus(t){ var e = $("elStatus"); if (e) e.textContent = t; }
+  function elUnlock(){
+    if (elUnlocked || !window.Audio) return;
+    try { if (!elPlayer) elPlayer = new Audio(); elPlayer.src = SILENT; var pp = elPlayer.play(); if (pp && pp.then) pp.then(function(){ elUnlocked = true; }, function(){}); else elUnlocked = true; } catch(e) {}
+  }
+  document.addEventListener("click", elUnlock, true); document.addEventListener("touchend", elUnlock, true);
   function elSpeak(text, onStart, onEnd, onFail){
     var ctrl = new AbortController(), stopped = false;
     fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elVoice() + "?output_format=mp3_44100_64", {
@@ -1429,19 +1460,31 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
       body: JSON.stringify({text:text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}})
     }).then(function(r){
-      if (!r.ok) { if (r.status === 401 || r.status === 402 || r.status === 403 || r.status === 429) elDead = r.status !== 429 ? true : elDead; throw new Error("el " + r.status); }
+      if (!r.ok) {
+        if (r.status === 401 || r.status === 402 || r.status === 403) elDead = true;
+        return r.text().then(function(t){ var m = ""; try { var j = JSON.parse(t); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ""; } catch(e) {}
+          elStatus("ElevenLabs error " + r.status + (m ? ": " + String(m).slice(0, 120).replace(/\.+$/, "") : "") + ". Using the browser voice."); throw new Error("el " + r.status); });
+      }
       return r.blob();
     }).then(function(b){
       if (stopped) return;
-      var url = URL.createObjectURL(b); elAudio = new Audio(url);
-      elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio = null; onEnd(); };
-      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio = null; onFail(); };
-      var pl = elAudio.play(); if (pl && pl.catch) pl.catch(function(){ elAudio = null; onFail(); });
+      var url = URL.createObjectURL(b); if (!elPlayer) elPlayer = new Audio(); elAudio = elPlayer;
+      elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; onEnd(); };
+      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; elStatus("The browser could not play the ElevenLabs audio. Using the browser voice."); onFail(); };
+      elAudio.src = url;
+      var pl = elAudio.play();
+      if (pl && pl.then) pl.then(function(){ elStatus("ElevenLabs voice is working."); }, function(err){ if (elAudio) { elAudio.onended = elAudio.onerror = null; } elAudio = null; elStatus("The browser blocked the audio (" + (err && err.name || "blocked") + "). Tap the screen once, then try again."); onFail(); });
       if (onStart) onStart();
-    }).catch(function(){ if (!stopped) onFail(); });
+    }).catch(function(err){ if (stopped) return; if (err && err.name === "TypeError") elStatus("Could not reach ElevenLabs (network or browser block). Using the browser voice."); onFail(); });
     return function(){ stopped = true; try { ctrl.abort(); } catch(e) {} if (elAudio) { try { elAudio.pause(); } catch(e) {} elAudio = null; } };
   }
   var elStop = null;
+  $("elTest").addEventListener("click", function(){
+    var k = $("sEl").value.trim(); if (!k) { elStatus("Paste an ElevenLabs key first."); return; }
+    S.elKey = k; store(); elDead = false; elUnlock(); elStatus("Testing…");
+    if (elStop) elStop();
+    elStop = elSpeak("Hi! It's " + (S.p.name || "your friend") + ". 안녕하세요, 만나서 반가워요.", null, function(){ elStop = null; }, function(){ elStop = null; });
+  });
   var speakToken = 0, speaking = false;
   function speak(text, done, forceLang){
     var token = ++speakToken; speaking = true; if (elStop) { elStop(); elStop = null; }
