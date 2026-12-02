@@ -583,7 +583,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-02e</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-02f</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -1280,6 +1280,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function openChat(){
     var p = S.p;
     $("chAv").innerHTML = portrait(friendLook()); $("chName").textContent = p.name; $("chCall").setAttribute("aria-label", "Video call " + p.name);
+    if (S.chat.length === 1 && !S.chat[0].me && /^Hi! 반가워요\. Text me anytime/.test(S.chat[0].text || "")) S.chat = [];
     if (!S.chat.length) { S.chat.push({me:false, text: greetLine()}); store(); }
     $("chMsgs").innerHTML = ""; S.chat.forEach(renderMsg); updateDocHint(); saveChipRefresh();
     show("chat"); setTimeout(function(){ $("chIn").focus(); }, 50);
@@ -1315,7 +1316,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var p = S.p;
     return "You are " + p.name + ", a fictional AI friend in Between who helps immigrant parents and students in South Korea handle everyday tasks. The user sent you a photo of a Korean document (a school notice, bill, form, letter, receipt...)." +
       (userFacts() ? " About the user: " + userFacts() : "") +
-      " Read it carefully and explain it so they can act on it themselves. Write explanations in the language the user writes in (if unclear, in " + (p.lang ? p.lang : "English") + ", the user\'s own language); the full translation goes into " + (p.lang ? p.lang : "the user's home language") + " if possible, otherwise English." +
+      " Read it carefully and explain it so they can act on it themselves. Write every explanation (title, what, todo, deadline, check, say and the meanings of words) in " + (p.lang ? p.lang : "English") + ", the user\'s own language, even if their question is written in English; the full translation goes into " + (p.lang ? p.lang : "the user's home language") + " if possible, otherwise English." +
       " If you cannot read part of it, say so instead of guessing. For visa, money, legal or medical decisions, add a short note in 'check' saying exactly where to confirm." + " If the document is a medical document (진료확인서, 통원확인서, 진단서, 소견서, receipt or itemized bill): name the document type in Korean and in plain words, then point out the patient name, the visit or treatment dates, the diagnosis (상병명) with its disease code if shown (for example K29.7 means gastritis, unspecified), the hospital name and stamp (직인), and the issue date. Explain the diagnosis only in plain words; do not add medical advice. In 'todo' and 'check', remind the user to make sure their name matches their ID, the dates cover the days they missed, and their school or employer accepts this type of document (some require a 진단서) and whether the diagnosis must be shown. " + MED_FACTS +
       ' Reply with ONLY one JSON object: {"title": "short name of the document", "what": "one or two sentences: what this is and why they got it", "todo": ["short steps the user must do, in order"], "deadline": "the due date if any, else empty", "words": [{"ko": "important Korean word on the document", "meaning": "its meaning"}], "check": "where to confirm, or empty", "translation": "a plain full translation of the main text", "say": "one short friendly sentence to send along"}';
   }
