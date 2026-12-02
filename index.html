@@ -583,7 +583,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-02f</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-02g</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -1994,21 +1994,31 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("lgPrevX").addEventListener("click", function(){ lgPending = null; $("lgPrev").hidden = true; });
 
   /* dictation: speak, and the words appear in the text box */
+  /* Voice in chats: tap the mic, speak as long as you need (words appear in the box), tap again to send. */
   function dictation(btn, input){
-    var r = null;
+    var r = null, on = false, base = "", heard = "", ph = input.placeholder;
+    function off(){ on = false; btn.classList.remove("on"); btn.setAttribute("aria-label", "Speak instead of typing"); input.placeholder = ph; }
+    function sendNow(){ var form = input.form; if (input.value.trim() && form) { if (form.requestSubmit) form.requestSubmit(); else form.dispatchEvent(new Event("submit", {cancelable:true})); } }
+    function startRec(){
+      r = new SR(); r.lang = micLang(); r.interimResults = true; r.continuous = true; heard = "";
+      r.onresult = function(e){ var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; heard = t; input.value = (base + " " + t).trim(); };
+      r.onerror = function(e){ if (e.error === "not-allowed" || e.error === "service-not-allowed" || e.error === "audio-capture") { off(); input.placeholder = "Voice isn't available here. Type instead."; } };
+      r.onend = function(){
+        base = (base + " " + heard).trim(); heard = "";
+        if (on) { try { startRec(); return; } catch(e) {} }
+        off(); sendNow();
+      };
+      r.start();
+    }
     btn.addEventListener("click", function(){
-      if (dict) { dTap(btn, input, function(){ input.focus(); }); return; }
-      if (btn.classList.contains("on")) { try { r && r.stop(); } catch(e) {} return; }
-      if (!SR) return;
-      var base = input.value ? input.value.replace(/\s*$/, " ") : "";
-      try {
-        r = new SR(); r.lang = micLang(); r.interimResults = true; r.continuous = false;
-        r.onresult = function(e){ var t = ""; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript; input.value = base + t; };
-        r.onerror = function(){};
-        r.onend = function(){ btn.classList.remove("on"); input.focus(); };
-        r.start(); btn.classList.add("on");
-      } catch(e) { btn.classList.remove("on"); }
+      if (dict) { dTap(btn, input, function(){ sendNow(); }); return; }
+      if (on) { on = false; try { r && r.stop(); } catch(e) { off(); sendNow(); } return; }
+      if (!SR) { input.placeholder = "Voice isn't available in this browser. Type instead."; return; }
+      base = input.value.trim(); on = true;
+      btn.classList.add("on"); btn.setAttribute("aria-label", "Stop and send"); input.placeholder = "Listening… tap the mic again to send";
+      try { startRec(); } catch(e) { off(); }
     });
+    if (input.form) input.form.addEventListener("submit", function(){ if (on) { on = false; base = ""; heard = ""; try { r && r.abort(); } catch(e) {} off(); } }, true);
   }
   dictation($("lgMic"), $("lgIn"));
   dictation($("chMic"), $("chIn"));
