@@ -583,7 +583,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-02c</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-02e</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -650,7 +650,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var DEFAULT_P = {name:"", country:"", lang:"", voice:"", look:"teal", skin:"fair", hair:"black", style:"bob",
     hard:"", tone:"warm and casual, like a close friend", talk:"mostly English with easy Korean phrases", about:"", user:""};
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
-  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"home", micAuto:false, hmic:"en", hmicOwn:"", apiKey:"", model:"claude-haiku-5-5", elKey:"", elVoice:""};
+  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"home", micAuto:false, hmic:"en", hmicOwn:"", apiKey:"", model:"claude-haiku-5-5", elKey:"", elVoice:"", elVoiceOk:""};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
   try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
@@ -1280,7 +1280,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function openChat(){
     var p = S.p;
     $("chAv").innerHTML = portrait(friendLook()); $("chName").textContent = p.name; $("chCall").setAttribute("aria-label", "Video call " + p.name);
-    if (!S.chat.length) { S.chat.push({me:false, text:"Hi! 반가워요. Text me anytime, even with the same question twice. You can also send me a photo of any document."}); store(); }
+    if (!S.chat.length) { S.chat.push({me:false, text: greetLine()}); store(); }
     $("chMsgs").innerHTML = ""; S.chat.forEach(renderMsg); updateDocHint(); saveChipRefresh();
     show("chat"); setTimeout(function(){ $("chIn").focus(); }, 50);
   }
@@ -1315,7 +1315,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var p = S.p;
     return "You are " + p.name + ", a fictional AI friend in Between who helps immigrant parents and students in South Korea handle everyday tasks. The user sent you a photo of a Korean document (a school notice, bill, form, letter, receipt...)." +
       (userFacts() ? " About the user: " + userFacts() : "") +
-      " Read it carefully and explain it so they can act on it themselves. Write explanations in the language the user writes in (English if unclear); the full translation goes into " + (p.lang ? p.lang : "the user's home language") + " if possible, otherwise English." +
+      " Read it carefully and explain it so they can act on it themselves. Write explanations in the language the user writes in (if unclear, in " + (p.lang ? p.lang : "English") + ", the user\'s own language); the full translation goes into " + (p.lang ? p.lang : "the user's home language") + " if possible, otherwise English." +
       " If you cannot read part of it, say so instead of guessing. For visa, money, legal or medical decisions, add a short note in 'check' saying exactly where to confirm." + " If the document is a medical document (진료확인서, 통원확인서, 진단서, 소견서, receipt or itemized bill): name the document type in Korean and in plain words, then point out the patient name, the visit or treatment dates, the diagnosis (상병명) with its disease code if shown (for example K29.7 means gastritis, unspecified), the hospital name and stamp (직인), and the issue date. Explain the diagnosis only in plain words; do not add medical advice. In 'todo' and 'check', remind the user to make sure their name matches their ID, the dates cover the days they missed, and their school or employer accepts this type of document (some require a 진단서) and whether the diagnosis must be shown. " + MED_FACTS +
       ' Reply with ONLY one JSON object: {"title": "short name of the document", "what": "one or two sentences: what this is and why they got it", "todo": ["short steps the user must do, in order"], "deadline": "the due date if any, else empty", "words": [{"ko": "important Korean word on the document", "meaning": "its meaning"}], "check": "where to confirm, or empty", "translation": "a plain full translation of the main text", "say": "one short friendly sentence to send along"}';
   }
@@ -1481,29 +1481,58 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     try { if (!elPlayer) elPlayer = new Audio(); elPlayer.src = SILENT; var pp = elPlayer.play(); if (pp && pp.then) pp.then(function(){ elUnlocked = true; }, function(){}); else elUnlocked = true; } catch(e) {}
   }
   document.addEventListener("click", elUnlock, true); document.addEventListener("touchend", elUnlock, true);
+  /* Free ElevenLabs plans can only use the default voices through the API. If a voice is refused (402), the next one is tried automatically and the working one is remembered. */
+  var EL_FALLBACK = ["EXAVITQu4vr4xnSDxMaL", "FGY2WhTYpPnrIDTdsKH5", "cgSgspJ2msm6clMCkdW9", "XrExE9yKIg1WjnnlVkGX", "9BWtsMINqrJLrRacOk9x", "SAz9YHcvj6GT2YYXdXww", "pFZP5JQG7iQjIQuC4Bku", "Xb7hH8MSUJpSbSDYk0k2", "21m00Tcm4TlvDq8ikWAM"];
+  var elBad = {}, elListed = null;
+  function elList(){
+    if (elListed) return Promise.resolve(elListed);
+    return fetch("https://api.elevenlabs.io/v1/voices", {headers:{"xi-api-key":S.elKey}}).then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){
+      var vs = (j && j.voices || []).filter(function(v){ return v.category === "premade" || v.category === "cloned" || v.category === "generated"; });
+      vs.sort(function(x, y){ function sc(v){ var l = v.labels || {}; return (l.gender === "female" ? 2 : 0) + (/american/i.test(l.accent || "") ? 1 : 0); } return sc(y) - sc(x); });
+      elListed = vs.map(function(v){ return v.voice_id; }); return elListed;
+    }).catch(function(){ elListed = []; return elListed; });
+  }
+  function elCandidates(){
+    return elList().then(function(listed){
+      var out = [], seen = {};
+      [S.elVoice, S.elVoiceOk, elVoice()].concat(listed, EL_FALLBACK).forEach(function(v){ if (v && !seen[v] && !elBad[v]) { seen[v] = 1; out.push(v); } });
+      return out;
+    });
+  }
   function elSpeak(text, onStart, onEnd, onFail){
-    var ctrl = new AbortController(), stopped = false;
-    fetch("https://api.elevenlabs.io/v1/text-to-speech/" + elVoice() + "?output_format=mp3_44100_64", {
-      method:"POST", signal:ctrl.signal,
-      headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
-      body: JSON.stringify({text:text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}})
-    }).then(function(r){
-      if (!r.ok) {
-        if (r.status === 401 || r.status === 402 || r.status === 403) elDead = true;
-        return r.text().then(function(t){ var m = ""; try { var j = JSON.parse(t); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ""; } catch(e) {}
-          elStatus("ElevenLabs error " + r.status + (m ? ": " + String(m).slice(0, 120).replace(/\.+$/, "") : "") + ". Using the browser voice."); throw new Error("el " + r.status); });
-      }
-      return r.blob();
-    }).then(function(b){
+    var ctrl = new AbortController(), stopped = false, wanted = S.elVoice;
+    function fail(msg){ if (stopped) return; if (msg) elStatus(msg); onFail(); }
+    function play(b, v){
       if (stopped) return;
+      if (S.elVoiceOk !== v) { S.elVoiceOk = v; store(); }
       var url = URL.createObjectURL(b); if (!elPlayer) elPlayer = new Audio(); elAudio = elPlayer;
       elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; onEnd(); };
-      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; elStatus("The browser could not play the ElevenLabs audio. Using the browser voice."); onFail(); };
+      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; fail("The browser could not play the ElevenLabs audio. Using the browser voice."); };
       elAudio.src = url;
       var pl = elAudio.play();
-      if (pl && pl.then) pl.then(function(){ elStatus("ElevenLabs voice is working."); }, function(err){ if (elAudio) { elAudio.onended = elAudio.onerror = null; } elAudio = null; elStatus("The browser blocked the audio (" + (err && err.name || "blocked") + "). Tap the screen once, then try again."); onFail(); });
+      if (pl && pl.then) pl.then(function(){ elStatus("ElevenLabs voice is working." + (wanted && wanted !== v ? " The voice you picked needs a paid plan, so a free voice is used." : "")); }, function(err){ if (elAudio) { elAudio.onended = elAudio.onerror = null; } elAudio = null; fail("The browser blocked the audio (" + (err && err.name || "blocked") + "). Tap the screen once, then try again."); });
       if (onStart) onStart();
-    }).catch(function(err){ if (stopped) return; if (err && err.name === "TypeError") elStatus("Could not reach ElevenLabs (network or browser block). Using the browser voice."); onFail(); });
+    }
+    function tryAt(list, i){
+      if (stopped) return;
+      if (i >= list.length) { elDead = true; fail("No ElevenLabs voice could be used with this plan. Using the browser voice."); return; }
+      var v = list[i];
+      fetch("https://api.elevenlabs.io/v1/text-to-speech/" + v + "?output_format=mp3_44100_64", {
+        method:"POST", signal:ctrl.signal,
+        headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
+        body: JSON.stringify({text:text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}})
+      }).then(function(r){
+        if (r.ok) return r.blob().then(function(b){ play(b, v); });
+        return r.text().then(function(t){
+          var m = ""; try { var j = JSON.parse(t); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ""; } catch(e) {}
+          m = String(m || "");
+          if ((r.status === 402 || r.status === 404 || r.status === 400) && /voice/i.test(m)) { elBad[v] = 1; if (S.elVoiceOk === v) { S.elVoiceOk = ""; store(); } tryAt(list, i + 1); return; }
+          if (r.status === 401 || r.status === 402 || r.status === 403) elDead = true;
+          fail("ElevenLabs error " + r.status + (m ? ": " + m.slice(0, 120).replace(/\.+$/, "") : "") + ". Using the browser voice.");
+        });
+      }).catch(function(err){ if (stopped) return; fail(err && err.name === "TypeError" ? "Could not reach ElevenLabs (network or browser block). Using the browser voice." : ""); });
+    }
+    elCandidates().then(function(list){ tryAt(list, 0); });
     return function(){ stopped = true; try { ctrl.abort(); } catch(e) {} if (elAudio) { try { elAudio.pause(); } catch(e) {} elAudio = null; } };
   }
   var elStop = null;
@@ -1511,7 +1540,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("sElVoice").addEventListener("change", function(){ $("sElVoiceId").hidden = this.value !== "custom"; if (this.value === "custom") $("sElVoiceId").focus(); });
   $("elTest").addEventListener("click", function(){
     var k = $("sEl").value.trim(); if (!k) { elStatus("Paste an ElevenLabs key first."); return; }
-    S.elKey = k; S.elVoice = pickedElVoice(); store(); elDead = false; elUnlock(); elStatus("Testing…");
+    S.elKey = k; S.elVoice = pickedElVoice(); store(); elDead = false; elBad = {}; elListed = null; elUnlock(); elStatus("Testing…");
     if (elStop) elStop();
     elStop = elSpeak("Hi! It's " + (S.p.name || "your friend") + ". 안녕하세요, 만나서 반가워요.", null, function(){ elStop = null; }, function(){ elStop = null; });
   });
