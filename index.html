@@ -583,6 +583,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
+      <div class="hint" style="opacity:.6">Version 2026-12-02c</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -592,7 +593,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
           <input id="sEl" type="password" placeholder="Optional" autocomplete="off">
           <span class="hint">With this key, your friend speaks in a natural ElevenLabs voice. If it fails or runs out, the browser voice is used.</span>
         </label>
-        <div style="display:flex;align-items:center;gap:10px"><button class="ghost" id="elTest" type="button" style="flex:none;padding:0 16px;height:40px">▶ Test voice</button><span class="hint" id="elStatus" style="flex:1">Not tested yet</span></div>
+        <label class="field" for="sElVoice">ElevenLabs voice
+          <select id="sElVoice">
+            <option value="">Auto (American English voices)</option>
+            <option value="EXAVITQu4vr4xnSDxMaL">Sarah: soft, American</option>
+            <option value="21m00Tcm4TlvDq8ikWAM">Rachel: calm, American</option>
+            <option value="cgSgspJ2msm6clMCkdW9">Jessica: bright, American</option>
+            <option value="XrExE9yKIg1WjnnlVkGX">Matilda: warm, American</option>
+            <option value="custom">Other voice ID…</option>
+          </select>
+          <input id="sElVoiceId" type="text" placeholder="Paste a voice ID from ElevenLabs" autocomplete="off" hidden>
+        </label>
+        <div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><button class="ghost" id="elTest" type="button" style="width:auto;padding:0 18px;height:40px">▶ Test voice</button><span class="hint" id="elStatus">Not tested yet</span></div>
         <label class="field" for="sModel">Model<select id="sModel"><option value="claude-haiku-5-5">Claude Haiku 5.5 (fastest)</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option></select></label>
       </div>
       <button class="big" id="connSave">Save</button>
@@ -638,7 +650,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var DEFAULT_P = {name:"", country:"", lang:"", voice:"", look:"teal", skin:"fair", hair:"black", style:"bob",
     hard:"", tone:"warm and casual, like a close friend", talk:"mostly English with easy Korean phrases", about:"", user:""};
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
-  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"ko", hmic:"en", apiKey:"", model:"claude-haiku-5-5", elKey:""};
+  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"home", micAuto:false, hmic:"en", hmicOwn:"", apiKey:"", model:"claude-haiku-5-5", elKey:"", elVoice:""};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
   try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
@@ -880,8 +892,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   /* ---------- speech recognition helper ---------- */
   var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  function micLang(){ return S.mic === "en" ? "en-US" : S.mic === "home" ? (S.p.voice || "en-US") : "ko-KR"; }
-  function micLabel(){ return S.mic === "en" ? "English" : S.mic === "home" ? (S.p.lang || "Home language") : "한국어"; }
+  /* Language names (or countries) the user may mention, mapped to speech codes. */
+  var LANG_CODES = [[/vietnam/, "vi-VN"], [/mandarin|chinese|china/, "zh-CN"], [/cantonese|hong ?kong/, "zh-HK"], [/tagalog|filipino|philippin/, "fil-PH"], [/thai/, "th-TH"], [/mongol/, "mn-MN"], [/uzbek/, "uz-UZ"], [/kazakh/, "kk-KZ"], [/russia/, "ru-RU"], [/japan/, "ja-JP"], [/indonesia/, "id-ID"], [/khmer|cambodia/, "km-KH"], [/nepal/, "ne-NP"], [/burm|myanmar/, "my-MM"], [/lao/, "lo-LA"], [/hindi|india/, "hi-IN"], [/bengali|bangla/, "bn-BD"], [/urdu|pakistan/, "ur-PK"], [/sinhala|sri ?lanka/, "si-LK"], [/malay/, "ms-MY"], [/spanish|spain|mexic|colomb|peru|argentin/, "es-ES"], [/portugu|brazil/, "pt-BR"], [/french|france/, "fr-FR"], [/german/, "de-DE"], [/swed/, "sv-SE"], [/norw/, "nb-NO"], [/dan(ish|mark)/, "da-DK"], [/finn/, "fi-FI"], [/dutch|netherland/, "nl-NL"], [/polish|poland/, "pl-PL"], [/ukrain/, "uk-UA"], [/turk/, "tr-TR"], [/arab|egypt|saudi|morocc/, "ar-SA"], [/persian|farsi|iran/, "fa-IR"], [/swahili|kenya|tanzan/, "sw-KE"], [/italian|italy/, "it-IT"], [/english|america|canada|australia|britain|england|nigeria|ghana/, "en-US"]];
+  function codeFor(text){ var t = String(text || "").toLowerCase(); for (var i = 0; i < LANG_CODES.length; i++) if (LANG_CODES[i][0].test(t)) return LANG_CODES[i][1]; return ""; }
+  function homeCode(){ return S.p.voice && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(S.p.voice) ? S.p.voice : (codeFor(S.p.lang) || codeFor(S.p.country) || "en-US"); }
+  function micLang(){ return S.mic === "en" ? "en-US" : S.mic === "home" ? homeCode() : "ko-KR"; }
+  function micLabel(){ return S.mic === "en" ? "English" : S.mic === "home" ? (S.p.lang || langName(homeCode())) : "한국어"; }
 
   /* ======================= HANA ======================= */
   var hMode = "settings", hHist = [], hBusy = false;
@@ -891,10 +907,10 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       "Speak simple, warm English with a little easy Korean (for example 반가워요, 좋아요). If the user writes in Korean or another language, answer in that language. Keep each message to one to three short sentences and ask one thing at a time.\n" +
       (hMode === "onboard" ? "" : "Current friend profile (JSON): " + cur + "\n");
     var mode = hMode === "onboard"
-      ? "This is the user's first time and no friend exists yet. Through a short, natural conversation, learn: where they are from and their home language, how long they have lived in Korea, what they do in Korea (for example working, studying, or staying at home), whether they have children and how old they are, which places they go to often in daily life where Korean gets hard (ask this as one question and include 'pick' so they can choose up to 4 places; if they also mention what is hard there, remember it), and who they usually ask for help. React kindly to each answer before the next question. Ask about what they do and about children as two separate questions, never in one question. Skip anything the user already told you. Any country is fine. Once you have those answers (usually after six or seven), set done to true and say you will now make their friend. Leave changes empty during this conversation; the friend is built in a separate step.\n"
+      ? "This is the user's first time and no friend exists yet. Through a short, natural conversation, learn: where they are from and their home language (the language they want to talk in), how long they have lived in Korea, what they do in Korea (for example working, studying, or staying at home), whether they have children and how old they are, which places they go to often in daily life where Korean gets hard (ask this as one question and include 'pick' so they can choose up to 4 places; if they also mention what is hard there, remember it), and who they usually ask for help. React kindly to each answer before the next question. Ask about what they do and about children as two separate questions, never in one question. Skip anything the user already told you. Any country is fine. Once you have those answers (usually after six or seven), set done to true and say you will now make their friend. Leave changes empty during this conversation; the friend is built in a separate step.\n"
       : "The user already has the friend above. Help them change anything about her through conversation: name, background, how she talks, how much Korean she uses, what she helps with, her look, extra details, or things she should know about the user. After a change, confirm it in plain words. Changes apply right away and chats and call history stay. If the user asks something else, answer briefly and kindly; for everyday questions remind them their friend can help on a call. done is always false here.\n";
     return common + mode +
-      "Reply with ONLY one JSON object: {\"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
+      "Reply with ONLY one JSON object: {\"lang\": BCP-47 code of the language the user wants to talk in (their home language, like vi-VN, zh-CN, tl-PH, en-US), only once you know it, otherwise omit, \"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
       "Fields: name, country, lang (her home language), voice (BCP-47 code of that language, like vi-VN or sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with), tone (how she talks), talk (how much Korean she uses), about (one or two sentences of extra detail about her), user (short notes about the user; keep earlier notes and add new ones). Also: role (the user's situation: one of parent, student, both, other). Also: topics (the user's call buttons: up to 4 different places, an array of {icon, label, ask, situations: [3 x {label, ask}]}; icon is one of hospital, bank, school, office, work, home, shop, transit, phone, care, other). Change topics when the user asks to change their buttons or says their daily life changed. If you change lang, also set greetLine to the greeting \"Hi! It's good to see you. What can I help you with today?\" in the new language.";
   }
   var PRESETS = function(){ var n = S.p.name; return ["Change " + n + "'s name", "Make " + n + " speak more Korean", "Change how " + n + " talks", "Tell " + n + " something new about me"]; };
@@ -1031,6 +1047,8 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       if (!S.p.name || !S.p.country || !S.p.lang) throw {code:"build"};
       if (!S.p.about) S.p.about = "Came to Korea from " + S.p.country + " a few years before you.";
       if (!S.p.hard) S.p.hard = "everyday life in Korea";
+      if (!S.p.voice || !/^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(S.p.voice)) S.p.voice = homeCode();
+      S.mic = "home"; S.micAuto = true; S.hmic = S.p.voice; S.hmicOwn = S.p.voice;
       store(); renderContacts(); return S.p;
     });
   }
@@ -1046,10 +1064,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       }, function(e){ w.remove(); hBusy = false; hAdd("err", errorCopy(e) || "Hana couldn't finish your friend. Tap Try again."); hChips(["Try again"]); });
       return;
     }
+    if (hMode === "onboard" && (!S.hmic || S.hmic === "en" || S.hmic === "ko" || S.hmic === "dev")) { var lc = codeFor(text); if (lc && lc !== "en-US") { S.hmic = lc; S.hmicOwn = lc; store(); try { hLangPaint(); } catch(e) {} } }
     hBusy = true; hChips([]); hAdd("u", text); hHist.push({role:"user", content:text});
     var t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<b></b><b></b><b></b>"; $("hMsgs").appendChild(t); $("hMsgs").scrollTop = $("hMsgs").scrollHeight;
     ask(hanaRules(), hHist, {json:true}).then(function(r){
       t.remove(); r = r || {};
+      if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang)) && S.hmic !== r.lang) { S.hmic = String(r.lang); store(); try { hLangPaint(); } catch(e) {} }
       var say = String(r.say || "").trim() || "…";
       hHist.push({role:"assistant", content: JSON.stringify(r)});
       hAdd("h", say);
@@ -1091,12 +1111,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var hRec = null;
   /* Talk to Hana: tap the mic, speak as long as you need (the words appear in the box), tap again to send. */
   var HLANGS = [["en", "en-US", "English"], ["ko", "ko-KR", "한국어"], ["dev", (navigator.language || "en-US"), "Device language"]];
-  function hLangCur(){ for (var i = 0; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) return HLANGS[i]; return HLANGS[0]; }
-  function hLangPaint(){ var c = hLangCur(); $("hLangLabel").textContent = c[0] === "dev" ? (function(){ try { return new Intl.DisplayNames([c[1]], {type:"language"}).of(c[1].split("-")[0]); } catch(e) { return c[1]; } })() : c[2]; }
+  function langName(code){ try { var n = new Intl.DisplayNames(["en"], {type:"language"}).of(code.split("-")[0]); return n ? n.charAt(0).toUpperCase() + n.slice(1) : code; } catch(e) { return code; } }
+  function hLangCur(){
+    if (S.hmic && S.hmic.indexOf("-") > 0) return [S.hmic, S.hmic, langName(S.hmic)];
+    for (var i = 0; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) return HLANGS[i]; return HLANGS[0];
+  }
+  function hLangPaint(){ var c = hLangCur(); $("hLangLabel").textContent = c[0] === "dev" ? langName(c[1]) : c[2]; }
   hLangPaint();
   $("hLang").addEventListener("click", function(){
-    var i = 0; for (; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) break;
-    S.hmic = HLANGS[(i + 1) % HLANGS.length][0]; store(); hLangPaint();
+    var own = S.created && S.p.voice ? S.p.voice : (S.hmicOwn || null);
+    if (S.hmic && S.hmic.indexOf("-") > 0) S.hmicOwn = S.hmic;
+    var order = (S.hmicOwn || own) ? [S.hmicOwn || own, "en", "ko"] : ["en", "ko", "dev"];
+    var i = order.indexOf(S.hmic); S.hmic = order[(i + 1) % order.length]; store(); hLangPaint();
     if (hOn) { hRestart = true; try { hRec && hRec.stop(); } catch(e) {} }
   });
   var hOn = false, hBase = "", hHeard = "", hRestart = false, hPh = $("hIn").placeholder;
@@ -1185,7 +1211,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("hanaBtn").addEventListener("click", function(){ openHana("settings"); });
   $("hanaBtn2").addEventListener("click", function(){ openHana("settings"); });
   $("callBtn").addEventListener("click", startCall);
-  function openConn(){ $("sKey").value = S.apiKey; $("sEl").value = S.elKey || ""; $("sModel").value = S.model; setEngine(); $("connSheet").hidden = false; }
+  function openConn(){ $("sKey").value = S.apiKey; $("sEl").value = S.elKey || "";
+    var known = !S.elVoice || [].some.call($("sElVoice").options, function(o){ return o.value === S.elVoice; });
+    $("sElVoice").value = known ? (S.elVoice || "") : "custom"; $("sElVoiceId").hidden = known; $("sElVoiceId").value = known ? "" : S.elVoice; $("sModel").value = S.model; setEngine(); $("connSheet").hidden = false; }
   $("themeBtn").addEventListener("click", function(){
     var light = document.documentElement.getAttribute("data-theme") !== "light";
     if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
@@ -1194,7 +1222,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   });
   $("gear").addEventListener("click", openConn);
   $("wConn").addEventListener("click", openConn);
-  $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
+  $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.elVoice = pickedElVoice(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
   $("connSheet").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
   $("resetBtn").addEventListener("click", function(){
     S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store();
@@ -1380,7 +1408,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       "Purpose: you are here for practical help with everyday tasks in Korea, not general chatting. If the user shares a worry, acknowledge it kindly in one sentence, then ask what you can help them do about it.\n" +
       focus +
       MED_FACTS +
-      "Language: answer in the language the user uses. If they speak " + p.lang + ", you may answer in " + p.lang + ". Write each reply in one language only; do not add a translation of your own reply in parentheses. The only exception is a Korean sentence for the user to say, which you follow with its short meaning.\n" +
+      "Language: by default speak " + p.lang + ", the user\'s own language. If the user speaks or writes in another language (for example English or Korean), answer in that language instead. Write each reply in one language only; do not add a translation of your own reply in parentheses. The only exception is a Korean sentence for the user to say, which you follow with its short meaning.\n" +
       "The user's words may come from speech recognition and contain errors; guess the meaning kindly. Never claim to be a real person; if asked, say you are an AI friend made for them.\n" +
       "Format: plain spoken words only. Usually one or two short sentences, about 30 words at most; this is a live call, so give one step at a time and let the user ask for more. No lists, markdown, emoji, or stage directions.";
   }
@@ -1442,9 +1470,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     return res;
   }
   /* ElevenLabs: one natural multilingual voice reads the whole reply (Korean and the home language alike). */
-  var EL_VOICES = ["EXAVITQu4vr4xnSDxMaL", "XrExE9yKIg1WjnnlVkGX", "cgSgspJ2msm6clMCkdW9", "pFZP5JQG7iQjIQuC4Bku", "XB0fDUnXU5powFXDhCwa", "21m00Tcm4TlvDq8ikWAM"];
+  var EL_VOICES = ["EXAVITQu4vr4xnSDxMaL", "21m00Tcm4TlvDq8ikWAM", "cgSgspJ2msm6clMCkdW9", "XrExE9yKIg1WjnnlVkGX"];
   var elAudio = null, elDead = false;
-  function elVoice(){ var h = 0, k = S.p.name || "x"; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return EL_VOICES[h % EL_VOICES.length]; }
+  function elVoice(){ if (S.elVoice) return S.elVoice; var h = 0, k = S.p.name || "x"; for (var i = 0; i < k.length; i++) h = (h * 31 + k.charCodeAt(i)) >>> 0; return EL_VOICES[h % EL_VOICES.length]; }
   function elCanUse(){ return !!S.elKey && !elDead && !sampleFn && window.Audio; }
   var elPlayer = null, elUnlocked = false, SILENT = "data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YSADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==";
   function elStatus(t){ var e = $("elStatus"); if (e) e.textContent = t; }
@@ -1479,9 +1507,11 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     return function(){ stopped = true; try { ctrl.abort(); } catch(e) {} if (elAudio) { try { elAudio.pause(); } catch(e) {} elAudio = null; } };
   }
   var elStop = null;
+  function pickedElVoice(){ var v = $("sElVoice").value; return v === "custom" ? $("sElVoiceId").value.trim() : v; }
+  $("sElVoice").addEventListener("change", function(){ $("sElVoiceId").hidden = this.value !== "custom"; if (this.value === "custom") $("sElVoiceId").focus(); });
   $("elTest").addEventListener("click", function(){
     var k = $("sEl").value.trim(); if (!k) { elStatus("Paste an ElevenLabs key first."); return; }
-    S.elKey = k; store(); elDead = false; elUnlock(); elStatus("Testing…");
+    S.elKey = k; S.elVoice = pickedElVoice(); store(); elDead = false; elUnlock(); elStatus("Testing…");
     if (elStop) elStop();
     elStop = elSpeak("Hi! It's " + (S.p.name || "your friend") + ". 안녕하세요, 만나서 반가워요.", null, function(){ elStop = null; }, function(){ elStop = null; });
   });
@@ -1701,6 +1731,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var p = S.p;
     callCtx = (ctx && ctx.call) ? ctx : null;
     if (dict) { dTarget = "call"; dBuf = ""; dStart(); }
+    S.mic = "home"; store();
     callMode = "help"; $("topics").hidden = true; $("schoolPick").hidden = true; $("sitPick").hidden = true;
     on = true; busy = false; muted = false; typing = false; micBlocked = false; history = []; lines = []; sec = 0; interim = ""; mood = "";
     $("face").innerHTML = faceMarkup(friendLook(), true); face("");
@@ -1955,6 +1986,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   /* ---------- start ---------- */
   if (S.created) { var R0 = regionOf(S.p.country); if (R0 && (R0.skin.indexOf(S.p.skin) < 0 || R0.hair.indexOf(S.p.hair) < 0)) { fitLook(); store(); } }
+  if (S.created && !S.micAuto) { S.mic = "home"; S.micAuto = true; if (S.p.voice && !S.hmicOwn) { S.hmic = S.p.voice; S.hmicOwn = S.p.voice; } store(); }
   renderContacts();
   show(S.created ? "contacts" : "welcome");
 })();
