@@ -109,11 +109,13 @@ input,select{font:inherit;color:var(--fg)}
 .mbadge svg{color:var(--accent)}
 .mhead{font-size:14px;font-weight:700;margin:4px 2px -6px}
 .mrows{background:var(--surface);border-radius:20px;padding:4px 16px}
-.mrow{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+.mrow{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .mrow:last-child{border-bottom:none}
 .mrow .mi{width:36px;height:36px;border-radius:18px;background:var(--surface2);color:var(--accent);display:flex;align-items:center;justify-content:center;flex-shrink:0}
-.mrow .mt{font-size:13px;font-weight:600;color:var(--muted)}
-.mrow .mv{font-size:15px;line-height:1.45;margin-top:2px}
+.mrow .mt{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#AEB8FF}
+.mrow .mv{font-size:16px;line-height:1.55;margin-top:4px;color:var(--fg)}
+.mrow .mv+.mv{margin-top:6px}
+.mrow .mv small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-bottom:1px}
 .mrow .mchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .mrow .mchips span{background:var(--surface2);border-radius:999px;padding:5px 11px;font-size:13.5px;font-weight:500}
 .meetbar{padding-top:10px;padding-bottom:26px;border-top:1px solid #222740}
@@ -148,7 +150,7 @@ input,select{font:inherit;color:var(--fg)}
 .sect{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-top:6px}
 .row{background:var(--surface);border-radius:20px;padding:12px;display:flex;align-items:center;gap:12px}
 .row .main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
-.row.fake{cursor:default;user-select:none;padding-left:18px}
+.row.fake .main{cursor:default}
 .row.fake .ini{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
 .rnd{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .rnd.go{background:var(--go);color:#07130C}
@@ -247,8 +249,11 @@ input,select{font:inherit;color:var(--fg)}
 .sclose{height:54px;padding:0 22px;border-radius:27px;border:1.5px solid #141413;font-size:16px;font-weight:600}
 .one{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .empty{font-size:13px;color:var(--muted);line-height:1.5}
-.engine{font-size:12.5px;line-height:1.5;color:var(--muted);display:flex;gap:8px;align-items:flex-start;margin-top:auto;padding-top:10px}
-.engine i{width:8px;height:8px;border-radius:4px;margin-top:5px;flex-shrink:0;background:var(--warn)}
+.engine{font-size:12.5px;line-height:1.5;color:var(--muted);display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:10px}
+.connbtn{margin-left:auto;width:36px;height:36px;border-radius:18px;background:var(--surface);color:var(--muted);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hanatop{overflow:hidden;padding:0;background:none}
+.hanatop .av{display:block}
+.engine i{width:8px;height:8px;border-radius:4px;flex-shrink:0;background:var(--warn)}
 .engine.live i{background:var(--go)}
 
 /* call */
@@ -352,6 +357,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 [data-theme="light"] #meet .mkick{color:#3B47B8;background:rgba(100,116,242,.14)}
 [data-theme="light"] #meet .mbadge{background:rgba(22,26,46,.06)}
 [data-theme="light"] #meet .mrows{background:var(--surface)}
+[data-theme="light"] .mrow .mt{color:var(--accent)}
 [data-theme="light"] .avwrap .av{box-shadow:0 12px 28px rgba(60,70,140,.28)}
 [data-theme="light"] .avwrap::before{background:radial-gradient(circle,rgba(255,255,255,.95) 0%,rgba(255,255,255,0) 68%)}
 [data-theme="light"] .spark.s1,[data-theme="light"] .spark.s4{color:#E9A93A}
@@ -392,7 +398,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <p>Get practical help from a friend who has been through it, and handle everyday tasks in Korea on your own.</p>
     <div style="flex:1"></div>
     <div class="hb"><div class="av" style="width:48px;height:48px" data-hana></div><div class="bub">Hi, I'm Hana. Let's talk for a minute, and I'll make a friend just for you.</div></div>
-    <button class="big" id="wStart">Talk with Hana</button>
+    <button class="big" id="wStart">Make my AI friend</button>
     <button class="link" id="wConn">Connection settings</button>
   </section>
 
@@ -404,7 +410,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="hi-tag">Between guide</div>
     <p class="hi-text">Hana is your AI guide. She'll ask you a few questions, then create your AI friend: someone from your country who has been through the same things in Korea.</p>
     <div style="flex:1"></div>
-    <div class="hi-btns"><button class="big" id="hiStart">Start talking with Hana</button><button class="link" id="hiBack">Back</button></div>
+    <div class="hi-btns"><button class="big" id="hiStart">Get started</button><button class="link" id="hiBack">Back</button></div>
   </section>
 
   <!-- HANA CHAT -->
@@ -412,8 +418,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="hdr pad">
       <button class="back" id="hBack" aria-label="Back to contacts"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg></button>
       <div class="av" style="width:40px;height:40px" data-hana></div>
-      <div style="flex:1;min-width:0"><div class="nm" style="font-size:16px">Hana</div><div class="sub" id="hSub">Between guide · always here</div></div>
-      <button class="hlang" id="hLang" type="button" aria-label="Language you speak to Hana">🎤 <b id="hLangLabel">English</b></button>
+      <div style="flex:1;min-width:0"><div class="nm" style="font-size:16px">Hana</div><div class="sub" id="hSub">Between Guide</div></div>
     </div>
     <div class="pad" id="hMiniWrap"><div class="mini"><div class="av" style="width:46px;height:46px" id="hMiniAv"></div><div class="t" id="hMini"></div></div></div>
     <div class="msgs pad" id="hMsgs" aria-live="polite"></div>
@@ -525,8 +530,8 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   <!-- CONTACTS -->
   <section class="screen contacts pad" id="contacts" hidden>
-    <div class="ch"><h1>Contacts</h1><button class="theme" id="themeBtn" aria-label="Switch light or dark mode"><svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg><svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span class="tl-light">Light</span><span class="tl-dark">Dark</span></button><button class="gear" id="gear" aria-label="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
-    <div class="sect">YOUR FRIEND</div>
+    <div class="ch"><h1>Contacts</h1><button class="theme" id="themeBtn" aria-label="Switch light or dark mode"><svg class="moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"></path></svg><svg class="sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg><span class="tl-light">Light</span><span class="tl-dark">Dark</span></button><button class="gear hanatop" id="gear" aria-label="Talk with Hana, your Between Guide"><span class="av" data-hana style="width:44px;height:44px"></span></button></div>
+    <div class="sect">YOUR AI FRIENDS</div>
     <div class="row">
       <button class="main" id="cMain">
         <div class="av" style="width:60px;height:60px" id="cAv"></div>
@@ -536,17 +541,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       <button class="rnd go" id="callBtn" aria-label="Video call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></button>
     </div>
     <div id="fakeContacts" style="display:flex;flex-direction:column;gap:10px"></div>
-    <div class="sect">BETWEEN GUIDE</div>
-    <div class="row">
-      <button class="main" id="hanaBtn">
-        <div class="av" style="width:52px;height:52px" data-hana></div>
-        <div style="min-width:0"><div class="nm">Hana</div><div class="sub">Talk to change your friend, or ask for help</div></div>
-      </button>
-      <button class="rnd gray" id="hanaBtn2" aria-label="Message Hana"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></button>
-    </div>
     <div class="sect">RECENT CALLS &amp; SAVED CHATS</div>
     <div id="recent" style="display:flex;flex-direction:column;gap:8px"></div>
-    <div class="engine" id="engine"><i></i><span>Checking how to reach Claude…</span></div>
+    <div class="engine" id="engine"><i></i><span>Checking…</span><button class="connbtn" id="connBtn" type="button" aria-label="Connection settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg></button></div>
   </section>
 
   <!-- CALL -->
@@ -603,7 +600,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-05e</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-06a</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -821,7 +818,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function setEngine(){
     var el = $("engine"), sp = el.querySelector("span");
     el.classList.toggle("live", connected());
-    sp.textContent = sampleFn ? "Connected through your Claude account." : S.apiKey ? "Connected with an API key." : checked ? "Not connected to Claude. Tap the gear to add an API key." : "Checking how to reach Claude…";
+    sp.textContent = connected() ? "Connected" : checked ? "Not connected" : "Checking…";
     $("keyBlock").hidden = !!sampleFn;
     $("connInfo").textContent = sampleFn ? "This page is open inside claude.ai, so it uses your Claude account. No key is needed here. Voice uses claude.ai dictation when your browser supports it." : "Outside claude.ai, Between needs an Anthropic API key to talk.";
   }
@@ -901,7 +898,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function errorCopy(e){
     var c = e && e.code;
-    if (c === "no_engine") return "Between isn't connected to Claude yet. Open Connection settings (the gear on Contacts) and add an API key.";
+    if (c === "no_engine") return "Between isn't connected to Claude yet. Open Connection settings (the gear at the bottom of Contacts) and add an API key.";
     if (c === "not_granted" || c === "sampling_disabled") return "Claude isn't allowed on this page. Allow it when asked, or use the downloaded file with an API key.";
     if (c === "rate_limited") return "Too many messages for now. Wait a moment, then try again.";
     if (c === "session_expired") return "Your claude.ai session expired. Sign in again.";
@@ -924,13 +921,13 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function hanaRules(){
     var cur = JSON.stringify(S.p);
     var common = "You are Hana, the friendly built-in guide of Between, an app that gives immigrant parents in South Korea an AI friend (a fictional peer mentor). You are always available in the app and you work only through conversation. " +
-      "Speak simple, warm English with a little easy Korean (for example 반가워요, 좋아요). If the user writes in Korean or another language, answer in that language. Keep each message to one to three short sentences and ask one thing at a time.\n" +
+      "LANGUAGE (most important): talk with the user in their FIRST language, the language they are most comfortable in. " + (hMode === "onboard" ? "Until you know it, write in simple, warm English, or in the language the user writes in. As soon as the user tells you where they are from or which language they speak, switch to that first language (for example Chinese for a user from China, Korean for a Korean user, Vietnamese for a user from Vietnam) unless they ask for another one. " : "The user's first language is " + (S.p.lang || "English") + ". ") + "From then on, write EVERY message and every quick reply only in that language, even if the user types in English or Korean. Never mix languages in one message, never add translations in parentheses, and do not sprinkle in Korean words unless that language is Korean. Keep each message to one to three short sentences and ask one thing at a time.\n" +
       (hMode === "onboard" ? "" : "Current friend profile (JSON): " + cur + "\n");
     var mode = hMode === "onboard"
       ? "This is the user's first time and no friend exists yet. Through a short, natural conversation, learn: where they are from and their home language (the language they want to talk in), how long they have lived in Korea, what they do in Korea (for example working, studying, or staying at home), whether they have children and how old they are, which places they go to often in daily life where Korean gets hard (ask this as one question and include 'pick' so they can choose up to 4 places; if they also mention what is hard there, remember it), and who they usually ask for help. React kindly to each answer before the next question. Ask about what they do and about children as two separate questions, never in one question. Skip anything the user already told you. Any country is fine. Once you have those answers (usually after six or seven), set done to true and say you will now make their friend. Leave changes empty during this conversation; the friend is built in a separate step.\n"
       : "The user already has the friend above. Help them change anything about her through conversation: name, background, how she talks, how much Korean she uses, what she helps with, her look, extra details, or things she should know about the user. After a change, confirm it in plain words. Changes apply right away and chats and call history stay. If the user asks something else, answer briefly and kindly; for everyday questions remind them their friend can help on a call. done is always false here.\n";
     return common + mode +
-      "Reply with ONLY one JSON object: {\"lang\": BCP-47 code of the language the user wants to talk in (their home language, like vi-VN, zh-CN, tl-PH, en-US), only once you know it, otherwise omit, \"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
+      "Reply with ONLY one JSON object: {\"lang\": BCP-47 code of the user's first language, the one you are now talking in (like zh-CN, vi-VN, fil-PH, ko-KR, en-US); include it in every reply once you know it, otherwise omit, \"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them in the user's first language, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user, written in English (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Wedding hall, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
       "Fields: name, country, lang (her home language), voice (BCP-47 code of that language, like vi-VN or sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with), tone (how she talks), talk (how much Korean she uses), about (one or two sentences of extra detail about her), user (short notes about the user; keep earlier notes and add new ones). Also: role (the user's situation: one of parent, student, both, other). Also: topics (the user's call buttons: up to 4 different places, an array of {icon, label, ask, situations: [3 x {label, ask}]}; icon is one of hospital, bank, school, office, work, home, shop, transit, phone, care, other). Change topics when the user asks to change their buttons or says their daily life changed. If you change lang, also set greetLine to the greeting \"Hi! It's good to see you. What can I help you with today?\" in the new language.";
   }
   var PRESETS = function(){ var n = S.p.name; return ["Change " + n + "'s name", "Make " + n + " speak more Korean", "Change how " + n + " talks", "Tell " + n + " something new about me"]; };
@@ -969,16 +966,16 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function openHana(mode){
     hMode = mode; hHist = []; hBusy = false;
-    if (mode === "onboard" && S.hmic !== "ko") { S.hmic = "en"; store(); }
+    if (mode === "onboard") { S.hmic = "en"; S.hmicOwn = ""; store(); } else if (S.p.voice) { S.hmic = S.p.voice; store(); }
     try { hLangPaint(); } catch(e) {}
     if (mode === "onboard") { S.p = JSON.parse(JSON.stringify(DEFAULT_P)); store(); }
     $("hMsgs").innerHTML = ""; $("hIn").value = "";
     $("hBack").hidden = mode === "onboard";
-    $("hSub").textContent = mode === "onboard" ? "Between guide · getting to know you" : "Between guide · always here";
+    $("hSub").textContent = "Between Guide";
     hMini(); show("hana");
     var greet = mode === "onboard"
-      ? {say:"Hi, I'm Hana! 반가워요. I'll ask a few questions, then make a friend just for you. You can talk or type. First, where are you from?", options:["I'm from Vietnam","I'm from the Philippines","I'm from China"]}
-      : {say:"오랜만이에요! 요즘 잘 지내요? What can I help you with today?", options:PRESETS()};
+      ? {say:"Hi, I'm Hana! I'll ask a few questions, then make an AI friend just for you. You can talk or type. First, where are you from, and which language are you most comfortable in?", options:["I'm from China. Chinese, please.","I'm from Vietnam. Vietnamese, please.","English is fine."]}
+      : {say:greetLine(), options:PRESETS()};
     hHist.push({role:"user", content: mode === "onboard" ? "(I opened Between for the first time.)" : "(I opened the chat with Hana.)"});
     hHist.push({role:"assistant", content: JSON.stringify({say:greet.say, changes:{}, done:false, options:greet.options})});
     var t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<b></b><b></b><b></b>"; $("hMsgs").appendChild(t);
@@ -1057,7 +1054,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       var j = parseJSON(m.content); return "Hana: " + (j.say || "");
     }).filter(Boolean).join("\n");
     var sys = "You create the AI friend for a user of Between, an app for immigrant parents living in South Korea. The friend is a fictional peer mentor: a woman from the SAME country as the user who speaks the SAME home language, has lived in Korea several years longer than the user, and has already been through the same hard situations. Base everything on the conversation; never default to a country the user did not mention. Give her an appearance that a woman from that country could naturally have, drawn respectfully with no caricature: choose skin, hair color, hairstyle, eyes, face shape, nose, lips and brows that fit people from that country, with natural variety. Match her life to the user's: if the user is raising children, she has raised children in Korea; if the user is a student, she studied in Korea before.\n" +
-      "Reply with ONLY one JSON object containing ALL of these fields: name (a fitting first name from the user's culture, or the name the user asked for), country, lang (home language), voice (BCP-47 code of that language, like sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with, short phrase), tone (how she talks, short phrase), talk (how much Korean she uses, short phrase), about (two short sentences about her life in Korea: city, family, years in Korea), user (short notes about the user from the conversation), role (the user's situation: parent, student, both, or other), helper (who the user usually asks for help, as a short phrase from the user's point of view such as \"your daughter\", \"your husband\", \"a friend from church\"; empty if no one), alone (\"yes\" if the user said they have no one to ask or usually handle things alone, otherwise \"no\"), topics (one button per place the user said they go to often, up to 4 DIFFERENT places, never two buttons for the same place: an array of {\"icon\": one of hospital, bank, school, office, work, home, shop, transit, phone, care, other; \"label\": 1 to 3 English words naming the place for this user, such as \"Child's school\" or \"Kids' clinic\"; \"ask\": a first-person sentence about that place, such as \"I have a question about my child's school.\"; \"situations\": exactly 3 common situations at that place, putting first anything the user said was hard there, each {\"label\": 2 to 4 English words such as \"Read a school notice\", \"ask\": the first-person question the user would say}}), greetLine (the greeting \"Hi! It's good to see you. What can I help you with today?\" said naturally in her home language).";
+      "Reply with ONLY one JSON object containing ALL of these fields: name (a fitting first name from the user's culture, or the name the user asked for), country, lang (home language), voice (BCP-47 code of that language, like sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with, short phrase), tone (how she talks, 3 to 6 plain English words such as \"warm and patient, like an older sister\"), talk (how much Korean she uses, 3 to 8 plain English words such as \"your language, with easy Korean phrases\"), about (two short, plain English sentences about her life in Korea, at most 14 words each: city, family, years in Korea), user (short notes about the user from the conversation), role (the user's situation: parent, student, both, or other), helper (who the user usually asks for help, as a short phrase from the user's point of view such as \"your daughter\", \"your husband\", \"a friend from church\"; empty if no one), alone (\"yes\" if the user said they have no one to ask or usually handle things alone, otherwise \"no\"), topics (one button per place the user said they go to often, up to 4 DIFFERENT places, never two buttons for the same place: an array of {\"icon\": one of hospital, bank, school, office, work, home, shop, transit, phone, care, other; \"label\": 1 to 3 English words naming the place for this user, such as \"Child's school\" or \"Kids' clinic\"; \"ask\": a first-person sentence about that place, such as \"I have a question about my child's school.\"; \"situations\": exactly 3 common situations at that place, putting first anything the user said was hard there, each {\"label\": 2 to 4 English words such as \"Read a school notice\", \"ask\": the first-person question the user would say}}), greetLine (the greeting \"Hi! It's good to see you. What can I help you with today?\" said naturally in her home language).";
     return ask(sys, [{role:"user", content:"Onboarding conversation:\n" + transcript + "\n\nCreate the friend now."}], {json:true}).then(function(r){
       r = r && (r.changes || r.friend || r.persona || r) || {};
       var before = JSON.parse(JSON.stringify(DEFAULT_P));
@@ -1086,12 +1083,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       }, function(e){ w.remove(); hBusy = false; hAdd("err", errorCopy(e) || "Hana couldn't finish your friend. Tap Try again."); hChips(["Try again"]); });
       return;
     }
-    if (hMode === "onboard") { var lc = codeFor(text); if (lc && lc !== "en-US") { S.hmicOwn = lc; store(); } }
+    var sl = scriptLang(text); if (sl) hSetLang(sl);
     hBusy = true; hChips([]); hAdd("u", text); hHist.push({role:"user", content:text});
     var t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<b></b><b></b><b></b>"; $("hMsgs").appendChild(t); $("hMsgs").scrollTop = $("hMsgs").scrollHeight;
     ask(hanaRules(), hHist, {json:true}).then(function(r){
       t.remove(); r = r || {};
-      if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang))) { if (hMode === "onboard") { S.hmicOwn = String(r.lang); store(); } else if (S.hmic !== r.lang) { S.hmic = String(r.lang); store(); try { hLangPaint(); } catch(e) {} } }
+      if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang))) hSetLang(String(r.lang));
       var say = String(r.say || "").trim() || "…";
       hHist.push({role:"assistant", content: JSON.stringify(r)});
       hAdd("h", say);
@@ -1138,15 +1135,15 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     if (S.hmic && S.hmic.indexOf("-") > 0) return [S.hmic, S.hmic, langName(S.hmic)];
     for (var i = 0; i < HLANGS.length; i++) if (HLANGS[i][0] === S.hmic) return HLANGS[i]; return HLANGS[0];
   }
-  function hLangPaint(){ var c = hLangCur(); $("hLangLabel").textContent = c[0] === "dev" ? langName(c[1]) : c[2]; }
-  hLangPaint();
-  $("hLang").addEventListener("click", function(){
-    var own = S.created && S.p.voice ? S.p.voice : (S.hmicOwn || null);
-    if (S.hmic && S.hmic.indexOf("-") > 0) S.hmicOwn = S.hmic;
-    var order = hMode === "onboard" ? ["en", "ko"] : (S.hmicOwn || own) ? [S.hmicOwn || own, "en", "ko"] : ["en", "ko", "dev"];
-    var i = order.indexOf(S.hmic); S.hmic = order[(i + 1) % order.length]; store(); hLangPaint();
+  /* No language button: Hana listens in the user's first language as soon as she knows it. */
+  function hLangPaint(){}
+  function hSetLang(code){
+    if (!code || S.hmic === code) return;
+    S.hmic = code; S.hmicOwn = code; store();
     if (hOn) { hRestart = true; try { hRec && hRec.stop(); } catch(e) {} }
-  });
+  }
+  /* typed text in another script tells us the language right away */
+  function scriptLang(t){ t = String(t || ""); if (/[가-힣]/.test(t)) return "ko-KR"; if (/[\u3040-\u30ff]/.test(t)) return "ja-JP"; if (/[\u4e00-\u9fff]/.test(t)) return "zh-CN"; if (/[\u0e00-\u0e7f]/.test(t)) return "th-TH"; if (/[\u0400-\u04ff]/.test(t)) return "ru-RU"; return ""; }
   var hOn = false, hBase = "", hHeard = "", hRestart = false, hPh = $("hIn").placeholder;
   function hStopUi(){ hOn = false; $("hMic").classList.remove("on"); $("hMic").setAttribute("aria-label", "Talk to Hana"); }
   function hStartRec(){
@@ -1186,17 +1183,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     $("meetName").textContent = p.name;
     $("meetId").textContent = [p.country ? "From " + p.country : "", p.lang ? "speaks " + p.lang + " and Korean" : ""].filter(Boolean).join(" · ");
     var box = $("meetRows"); box.innerHTML = "";
-    function row(icon, title, text, chips){
+    function row(icon, title, text, chips, pairs){
       var r = el("div", "mrow"), i = el("div", "mi"); i.innerHTML = icon; r.appendChild(i);
       var c = el("div"); c.style.minWidth = "0"; c.appendChild(el("div", "mt", title));
       if (text) c.appendChild(el("div", "mv", text));
+      (pairs || []).forEach(function(pr){ if (!pr[1]) return; var v = el("div", "mv"); v.appendChild(el("small", "", pr[0])); v.appendChild(document.createTextNode(cap(pr[1]))); c.appendChild(v); });
       if (chips && chips.length) { var w = el("div", "mchips"); chips.forEach(function(x){ w.appendChild(el("span", "", x)); }); c.appendChild(w); }
       r.appendChild(c); box.appendChild(r);
     }
     if (p.about) row(MI.life, "Her life in Korea", p.about);
     var places = (p.topics || []).map(function(t){ return t.label; });
     if (places.length || p.hard) row(MI.help, "She can help you with", places.length ? "" : cap(p.hard), places);
-    if (p.tone || p.talk) row(MI.talk, "How she talks", [cap(p.tone), p.talk ? cap(p.talk) : ""].filter(Boolean).join(". ") + ".");
+    if (p.tone || p.talk) row(MI.talk, "How she talks", "", null, [["Style", p.tone], ["Korean", p.talk]]);
     var h = $("meetHelper");
     if (p.alone === "yes") h.textContent = "You said you usually handle things on your own. Now you can ask " + p.name + " anytime, even the same question twice.";
     else if (p.helper) h.textContent = "You usually ask " + p.helper + ". Now you can ask " + p.name + " anytime, even the same question twice.";
@@ -1235,6 +1233,8 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     [/united states|america|usa|\bus\b|canada|australia|uk|britain|england/, ["Emily Johnson", "Michael Brown", "Sarah Miller", "David Wilson"]]
   ];
   var FAKE_COLORS = ["#6C7AE0", "#2FA37A", "#C07A3E", "#B0577E", "#4F8FB8"];
+  var ICON_MSG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg>';
+  var ICON_CAM = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg>';
   function renderFakeContacts(){
     var box = $("fakeContacts"); if (!box) return; box.innerHTML = "";
     var c = String(S.p.country || "").toLowerCase(), list = null;
@@ -1245,12 +1245,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var h = 0, key = (S.p.name || "") + c; for (var k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) >>> 0;
     var picks = [list[h % list.length], list[(h + 1) % list.length]];
     picks.forEach(function(n, j){
-      var row = document.createElement("div"); row.className = "row fake"; row.setAttribute("aria-disabled", "true");
+      var row = document.createElement("div"); row.className = "row fake";
       var ini = document.createElement("div"); ini.className = "ini"; ini.style.background = FAKE_COLORS[(h + j) % FAKE_COLORS.length]; ini.textContent = n.charAt(0);
       var txt = document.createElement("div"); txt.style.minWidth = "0";
-      var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = n;
-      var sb = document.createElement("div"); sb.className = "sub"; sb.textContent = "Mobile";
-      txt.appendChild(nm); txt.appendChild(sb); row.appendChild(ini); row.appendChild(txt); box.appendChild(row);
+      var nm = document.createElement("div"); nm.className = "nm"; var ns = document.createElement("span"); ns.textContent = n; nm.appendChild(ns);
+      var ai = document.createElement("span"); ai.className = "ai"; ai.textContent = "AI"; nm.appendChild(ai);
+      var sb = document.createElement("div"); sb.className = "sub one"; sb.textContent = "AI friend";
+      txt.appendChild(nm); txt.appendChild(sb);
+      var main = document.createElement("div"); main.className = "main"; main.appendChild(ini); main.appendChild(txt); row.appendChild(main);
+      var mb = document.createElement("button"); mb.className = "rnd gray"; mb.setAttribute("aria-label", "Message " + n); mb.innerHTML = ICON_MSG;
+      var cb = document.createElement("button"); cb.className = "rnd go"; cb.setAttribute("aria-label", "Video call " + n); cb.innerHTML = ICON_CAM;
+      [mb, cb].forEach(function(b){ b.addEventListener("click", function(){ toast("In this prototype, you can message and call " + (S.p.name || "your friend") + "."); }); });
+      row.appendChild(mb); row.appendChild(cb); box.appendChild(row);
     });
   }
   function renderContacts(){
@@ -1277,8 +1283,6 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       b.addEventListener("click", function(){ openLog(c, false); }); box.appendChild(b);
     });
   }
-  $("hanaBtn").addEventListener("click", function(){ openHana("settings"); });
-  $("hanaBtn2").addEventListener("click", function(){ openHana("settings"); });
   $("callBtn").addEventListener("click", startCall);
   function openConn(){ $("sKey").value = S.apiKey; $("sEl").value = S.elKey || "";
     var known = !S.elVoice || [].some.call($("sElVoice").options, function(o){ return o.value === S.elVoice; });
@@ -1287,9 +1291,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var light = document.documentElement.getAttribute("data-theme") !== "light";
     if (light) document.documentElement.setAttribute("data-theme", "light"); else document.documentElement.removeAttribute("data-theme");
     try { localStorage.setItem("between-theme", light ? "light" : "dark"); } catch(e) {}
-    toast(light ? "Light mode on" : "Dark mode on");
   });
-  $("gear").addEventListener("click", openConn);
+  $("gear").addEventListener("click", function(){ openHana("settings"); });
+  $("connBtn").addEventListener("click", openConn);
   $("wConn").addEventListener("click", openConn);
   $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.elVoice = pickedElVoice(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
   $("connSheet").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
@@ -1297,7 +1301,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store();
     S.calls = []; store(); $("connSheet").hidden = true; show("welcome");
   });
-  $("wStart").addEventListener("click", function(){ show("hintro"); });
+  $("wStart").addEventListener("click", function(){ openHana("onboard"); });
   $("hiStart").addEventListener("click", function(){ openHana("onboard"); });
   $("hiBack").addEventListener("click", function(){ show("welcome"); });
 
@@ -1385,10 +1389,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var pending = null; /* {full: dataURL for Claude, thumb: small dataURL to keep, blob} */
   function docRules(){
     var p = S.p;
-    return "You are " + p.name + ", a fictional AI friend in Between who helps immigrant parents and students in South Korea handle everyday tasks. The user sent you a photo of a Korean document (a school notice, bill, form, letter, receipt...)." +
+    return "You are " + p.name + ", a fictional AI friend in Between who helps immigrant parents and students in South Korea handle everyday tasks. The user sent you a photo of a Korean document (a school notice, bill, form, letter, receipt, a sign or notice at a building such as a wedding hall...)." +
       (userFacts() ? " About the user: " + userFacts() : "") +
       " Read it carefully and explain it so they can act on it themselves. Write every explanation (title, what, todo, deadline, check, say and the meanings of words) in " + (p.lang ? p.lang : "English") + ", the user\'s own language, even if their question is written in English; the full translation goes into " + (p.lang ? p.lang : "the user's home language") + " if possible, otherwise English." +
-      " If you cannot read part of it, say so instead of guessing. For visa, money, legal or medical decisions, add a short note in 'check' saying exactly where to confirm." + " If the document is a medical document (진료확인서, 통원확인서, 진단서, 소견서, receipt or itemized bill): name the document type in Korean and in plain words, then point out the patient name, the visit or treatment dates, the diagnosis (상병명) with its disease code if shown (for example K29.7 means gastritis, unspecified), the hospital name and stamp (직인), and the issue date. Explain the diagnosis only in plain words; do not add medical advice. In 'todo' and 'check', remind the user to make sure their name matches their ID, the dates cover the days they missed, and their school or employer accepts this type of document (some require a 진단서) and whether the diagnosis must be shown. " + MED_FACTS +
+      " If you cannot read part of it, say so instead of guessing. Use ONLY what is written in the photo for places, floors, hall names, times and rules; never fill gaps from general knowledge, and if something the user asks about is not on it, say it is not on the sign." +
+      " If it is a sign or notice at a wedding hall: explain, in order, where to go for each thing that appears on it: the wedding hall (예식장, with its floor and hall name), the reception desk for gift money (축의금 접수처, and whether it is split into 신랑 측 and 신부 측), the guestbook (방명록), where the meal ticket (식권) is given out and where it is used, the banquet hall (연회장) floor, and the meal hours, exactly as written. In 'todo' list the steps a guest takes in order (for example: go to the reception desk, give the envelope, get the meal ticket, attend the ceremony, show the ticket at the banquet hall). Put the meal hours in 'deadline' if shown. In 'words' include the key Korean words on the sign with their meanings. In 'check' say to follow the hall staff or the couple's family if anything differs on the day." +
+      " For visa, money, legal or medical decisions, add a short note in 'check' saying exactly where to confirm." + " If the document is a medical document (진료확인서, 통원확인서, 진단서, 소견서, receipt or itemized bill): name the document type in Korean and in plain words, then point out the patient name, the visit or treatment dates, the diagnosis (상병명) with its disease code if shown (for example K29.7 means gastritis, unspecified), the hospital name and stamp (직인), and the issue date. Explain the diagnosis only in plain words; do not add medical advice. In 'todo' and 'check', remind the user to make sure their name matches their ID, the dates cover the days they missed, and their school or employer accepts this type of document (some require a 진단서) and whether the diagnosis must be shown. " + MED_FACTS +
       ' Reply with ONLY one JSON object: {"title": "short name of the document", "what": "one or two sentences: what this is and why they got it", "todo": ["short steps the user must do, in order"], "deadline": "the due date if any, else empty", "words": [{"ko": "important Korean word on the document", "meaning": "its meaning"}], "check": "where to confirm, or empty", "translation": "a plain full translation of the main text", "say": "one short friendly sentence to send along"}';
   }
   function shrink(file, max, q){
@@ -1468,9 +1474,11 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   /* ======================= VIDEO CALL ======================= */
   var MED_FACTS = "KOREA HOSPITAL VISIT AND MEDICAL DOCUMENT FACTS. Use these facts whenever the user asks about seeing a doctor, missing class or work because of illness, or getting a document from a hospital. Do not contradict them and do not add details you are unsure of; if something is not covered here, say you are not sure and tell the user to ask the hospital front desk.\n1. Where to go: for stomach pain, nausea or suspected gastritis, a nearby internal medicine clinic (내과 의원, or 소화기내과) is the usual first stop. Small clinics (의원) usually see walk-in patients without an appointment. Large university hospitals usually need an appointment and often a referral letter (진료의뢰서). Many small clinics close for lunch, often around 1 to 2 pm, so checking hours first is wise.\n2. Steps at a clinic: check in at the front desk (접수) → wait to be called → see the doctor (진료) → pay at the desk (수납) → take the prescription (처방전) to a pharmacy (약국). Ask for documents at check-in or when paying.\n3. ID: since 20 May 2024, patients must show ID at hospitals and clinics to use national health insurance. Accepted: alien registration card (외국인등록증), passport, permanent resident card, or the mobile national health insurance card app (모바일 건강보험증). A photo or copy of an ID is not accepted. Without ID, the patient may have to pay the full cost. Health insurance coverage depends on the user's enrollment; do not promise the exact amount they will pay.\n4. Which document to ask for:\n- 진료확인서 (medical treatment confirmation): confirms that the patient visited and was treated on specific dates. It can include the diagnosis name and disease code if the patient asks. It is usually issued at the front desk or payment desk (원무과, 수납) on the day of the visit. The government cap on its fee is 3,000 won. It is often what schools and workplaces ask for to excuse one or two days of absence, but rules differ.\n- 통원확인서 (outpatient visit confirmation): lists the dates of outpatient visits. Fee cap 3,000 won.\n- 진단서 (medical certificate written by the doctor): the doctor writes and signs the diagnosis and medical opinion, for example how many days of rest are needed. Ask the doctor during the consultation. A general one has a fee cap of 20,000 won, and an English one (영문 진단서) also 20,000 won. Some schools or employers require this instead of a 진료확인서, especially for longer absences.\n- 소견서 (doctor's opinion letter): the doctor's written opinion; the fee is set by the hospital.\n- 진료비 영수증 (receipt) and 진료비 세부내역서 (itemized bill): free.\n- Hospitals post their document fees at the desk and must not charge more than the posted amount. A document can only cover days the patient actually visited, so it is best to ask for it on the day of the visit.\n5. Always tell the user to check with their school (department office, 학과 사무실, or academic affairs, 학사지원팀) or their employer which document they accept (진료확인서 or 진단서), whether the diagnosis must be shown, and the deadline for submitting it. Never promise that a document will be accepted.\n6. Safety: you are not a doctor. Do not diagnose, and do not recommend specific medicines or doses. If the user mentions vomiting blood, black stools, severe or sudden stomach pain, high fever or fainting, tell them to go to an emergency room (응급실) or call 119 right away.\n7. Useful Korean for this situation (give the meaning with each one): 배가 아파요 (My stomach hurts). 속이 쓰려요 (My stomach burns). 속이 메스꺼워요 (I feel nauseous). 어제부터 아팠어요 (It has hurt since yesterday). 진료확인서 발급받을 수 있을까요? (Could I get a 진료확인서?). 진단서도 받을 수 있을까요? (Could I also get a 진단서?). 학교에 제출해야 해요 (I need to submit it to my school). 회사에 제출해야 해요 (I need to submit it to my workplace). 병명도 같이 넣어 주세요 (Please include the diagnosis too). 영수증도 주세요 (Please give me the receipt too).\n";
+  var WEDDING_FACTS = "KOREAN WEDDING GUEST FACTS. Use these whenever the user asks about going to a Korean wedding (결혼식). Present them as common customs, not fixed rules: say when something depends on the couple, the family or the hall, and suggest checking the invitation (청첩장, usually a mobile invitation link with the time, hall name, floor, map and parking) or asking the friend. Do not invent hall names, floors or times; only the invitation or the signs at the hall can tell those.\n1. Before the day: check the invitation for the time, the hall (예식장, 웨딩홀) name and floor, and parking. Arrive about 20 to 30 minutes early. Many halls run several weddings back to back on the same day, so find the right couple's names on the board at the entrance.\n2. Clothes: neat, semi-formal clothes are normal (a suit, a dress, or a smart blouse or shirt). Avoid an all-white outfit, because white is for the bride, and avoid very flashy or very casual clothes such as shorts or sportswear.\n3. Gift money (축의금): guests usually give cash in a white envelope (축의금 봉투). Envelopes are often available at the reception desk. Write 축 결혼 or 祝結婚 on the front and your name on the back. Common amounts are 50,000 won or 100,000 won, and close friends often give more. A common rule of thumb today is about 100,000 won if you stay for the meal and 50,000 won if you only send money; it depends on how close you are, so never say there is one correct amount. New, clean bills are a nice touch. If you cannot go, you can send money through a friend or by bank transfer, often to an account shown on the mobile invitation.\n4. Reception desk (접수처, 축의대): near the hall entrance there are usually two desks, one for the groom's guests (신랑 측) and one for the bride's guests (신부 측). They are usually staffed by the couple's relatives or friends, not by hall employees. Go to the side of the person who invited you (a friend of the bride goes to 신부 측). There you hand over the envelope, sign the guestbook (방명록) if there is one, and receive a meal ticket (식권). Ask there for parking registration (주차 등록) if you drove.\n5. Greetings: before the ceremony, friends often visit the bride's waiting room (신부대기실) to congratulate her and take a photo. Guests may also greet the couple's parents (혼주) near the entrance with 결혼 축하드립니다.\n6. The ceremony: usually about 30 minutes in the wedding hall: the couple enters, an officiant's speech or a ceremony without an officiant (주례 없는 결혼식), sometimes a congratulatory song (축가), bows to the parents, and the couple's march out. Guests sit on the side of the person they know if seats are split. Afterwards there are group photos (단체 사진): family first, then friends (친구 사진). Friends are often called up for the friends' photo, and the bride may throw the bouquet.\n7. The meal: the meal is usually in a separate banquet hall (연회장 or 식당), often on another floor, and is often a buffet. Show your meal ticket at the banquet hall entrance. Many guests eat after the ceremony; some eat during it. The meal hours are often printed on the sign or the ticket.\n8. Questions staff or helpers may ask: 신랑 측이세요, 신부 측이세요? (Are you a guest of the groom or the bride?) answer 신부 측이에요 or 신랑 측이에요. 식사하고 가실 거예요? (Will you have the meal?) 식권 몇 장 드릴까요? (How many meal tickets?) 주차하셨어요? (Did you park?).\n9. Useful Korean for this situation (give the meaning with each one): 결혼 축하드립니다 (Congratulations on your wedding). 신부 측 접수처는 어디인가요? (Where is the bride's reception desk?). 축의금은 어디에 내면 되나요? (Where do I give the gift money?). 식권은 어디에서 받나요? (Where do I get a meal ticket?). 연회장은 어디인가요? (Where is the banquet hall?). 신부대기실은 어디예요? (Where is the bride's waiting room?). 신부 친구예요 (I'm the bride's friend). 식권 한 장 주세요 (One meal ticket, please). 주차 등록해 주실 수 있나요? (Could you register my parking?). 봉투 있을까요? (Do you have an envelope?).\n";
+  var WEDDING_SUM = " For a wedding: put the gift money in a white envelope (축의금 봉투) and the invitation in 'bring' only if they came up; in 'steps' give the order at the hall (find the right side's reception desk, give the envelope and sign the guestbook, get the meal ticket, ceremony, photos, meal at the banquet hall); in 'say' give polite Korean sentences for the reception desk and hall staff, such as asking where the bride's reception desk is, where to give the gift money, and where to get the meal ticket; in 'check' remind the user that amounts and details depend on the couple and the hall, and to check the invitation.";
   function friendRules(mode){
     var p = S.p;
-    var focus = "The user wants PRACTICAL HELP with a task in Korea (hospital, bank, school, government paperwork, or anything else). If the need is unclear, ask one short question first and wait. Once you know the exact need, give concrete help one step at a time: what to bring, where to go, what to say. Give a Korean sentence only when the user is ready to use it, keep it short, and add its meaning. Offer practice only if it clearly helps, and not every time. If they want to practice, briefly play the other person (clerk, nurse, teacher) in easy polite Korean and give one short tip per line. For visa, money, legal or medical decisions, say you don't want to guess and tell them exactly where to confirm (the office itself, or the 1345 immigration helpline).\n" +
+    var focus = "The user wants PRACTICAL HELP with a task in Korea (hospital, bank, school, government paperwork, attending an event such as a wedding, or anything else). If the need is unclear, ask one short question first and wait. Once you know the exact need, give concrete help one step at a time: what to bring, where to go, what to say. Give a Korean sentence only when the user is ready to use it, keep it short, and add its meaning. Offer practice only if it clearly helps, and not every time. If they want to practice, briefly play the other person (clerk, nurse, teacher, the reception desk helper at a wedding) in easy polite Korean and give one short tip per line. For visa, money, legal or medical decisions, say you don't want to guess and tell them exactly where to confirm (the office itself, or the 1345 immigration helpline).\n" +
       "School questions come in two kinds. If the user is a PARENT asking about their child's school: help with school notices (가정통신문), the class app or notice board (알림장), messages to the homeroom teacher (담임 선생님), absences, school lunch and allergy forms, after-school programs (방과후), and parent meetings (학부모 상담). If the user is a STUDENT themselves (university, language school, graduate school): help with course registration (수강신청), the international student office (국제처), scholarships and tuition, emails to professors (교수님), student visa (D-2/D-4) paperwork, dorms and part-time work rules. Use what you know about the user to tell which; if it is still unclear, ask one short question.\n";
     return "You are " + p.name + ", a fictional AI friend in Between, an app that helps immigrant parents in South Korea handle everyday tasks on their own. You are on a live video call with the user, and everything you write is read aloud by text-to-speech.\n" +
       "About you: you are from " + p.country + " and your home language is " + p.lang + ". You have lived in Korea for years and have already been through " + p.hard + ". " + p.about + " You are a few steps ahead of the user on the same path, like an older friend from home.\n" +
@@ -1479,6 +1487,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       "Way of talking: " + p.tone + ". How much Korean to use: " + p.talk + ".\n" +
       "Purpose: you are here for practical help with everyday tasks in Korea, not general chatting. If the user shares a worry, acknowledge it kindly in one sentence, then ask what you can help them do about it.\n" +
       focus +
+      WEDDING_FACTS +
       MED_FACTS +
       "Language: by default speak " + p.lang + ", the user\'s own language. If the user speaks or writes in another language (for example English or Korean), answer in that language instead. Write each reply in one language only; do not add a translation of your own reply in parentheses. The only exception is a Korean sentence for the user to say, which you follow with its short meaning.\n" +
       "The user's words may come from speech recognition and contain errors; guess the meaning kindly. Never claim to be a real person; if asked, say you are an AI friend made for them.\n" +
@@ -1915,7 +1924,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var tr = c.lines.slice(-24).map(function(l){ return (l.me ? "User: " : "You: ") + l.text; }).join("\n");
     if (callCtx.type === "practice") {
       return "\nTHIS IS A PRACTICE CALL for a real situation you discussed earlier. Summary of that call: " + sum + "\n" +
-        "Play the staff member the user will meet there (clerk, nurse, teacher, officer) and speak as them in short, easy, polite Korean, one line at a time. The user practices the sentences from the summary's 'say' list. After each user line, step out briefly in the user's language with one short tip or praise, then continue the scene with a realistic next question from the staff. After 3 to 5 exchanges, wrap up kindly and tell them they're ready.\n";
+        "Play the staff member the user will meet there (clerk, nurse, teacher, officer, or for a wedding the helper at the reception desk) and speak as them in short, easy, polite Korean, one line at a time. The user practices the sentences from the summary's 'say' list. After each user line, step out briefly in the user's language with one short tip or praise, then continue the scene with a realistic next question from the staff. After 3 to 5 exchanges, wrap up kindly and tell them they're ready.\n";
     }
     return "\nThe user called back about an earlier conversation. Summary: " + sum + "\nRecent transcript:\n" + tr + "\nContinue from there; don't repeat what you already explained unless asked.\n";
   }
@@ -1925,8 +1934,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     return (role ? role + " " : "") + (p.user ? "Notes about the user: " + p.user : "");
   }
   function sumRules(){
-    return " For a hospital visit with an absence document: put ID (alien registration card or passport) in 'bring', name the exact document in Korean in 'steps' (for example ask for 진료확인서 at check-in or payment), give the Korean sentences to request it in 'say', and in 'check' remind the user to confirm with their school or employer which document they accept. Only use facts from the conversation and the facts below. " + MED_FACTS + "You turn a conversation between an immigrant living in South Korea and their AI friend " + S.p.name + " into a short, practical summary the user can use later, for example at the counter. About the user: " + userFacts() + " Every sentence you write, especially the Korean ones, must fit this user's real situation and the conversation (for example, a student talks about their own class, not a child's teacher). Use ONLY what was actually said for every field except \"say\"; never add new advice." +
-      ' Reply with ONLY one JSON object: {"title": "Place · task, at most 5 words, like Bank · Open an account", "place": "the kind of place in 1 to 3 plain words, like the hospital, the bank or your child\'s school; never add notes, names or brackets", "summary": "one short sentence starting with You asked, under 15 words", "deadline": "", "bring": ["items to bring, with the Korean name in parentheses if it came up"], "steps": ["short ordered steps"], "where": "place and opening hours if mentioned", "say": [{"ko": "a Korean sentence to say or show to staff", "meaning": "its meaning"}] (ALWAYS give 2 or 3 sentences the user would really say to the STAFF at that place for this task: first, Korean sentences ' + S.p.name + ' suggested for the staff in this call; then, if needed, natural polite sentences people actually use there, specific to this task, such as saying what they came for and describing their situation or symptoms as discussed in the call (if no details came up, a sentence asking what they need to do, such as how to register as a first-time patient). NEVER copy what the user said to ' + S.p.name + ' during the call, such as asking her to speak English or more slowly, and never use vague sentences like I am going to the hospital. At most one general sentence, such as asking staff to speak slowly), "contacts": [{"name": "", "number": ""}], "check": "where to confirm something uncertain", "words": [{"ko": "Korean word that came up", "meaning": ""}]}. Apart from say, use empty strings and empty arrays for anything that was not discussed. At most 6 items per list.';
+    var L = S.p.lang || "English";
+    return "LANGUAGE: write every field (title, place, summary, bring, steps, where, check, contact names, and the meaning of every Korean sentence and word) only in " + L + ", the user's first language, even if parts of the conversation were in English or Korean. Only the 'ko' fields stay in Korean. Never mix two languages in one field and never add translations in parentheses (a Korean name for an item inside a " + L + " sentence is fine)." + WEDDING_SUM + " For a hospital visit with an absence document: put ID (alien registration card or passport) in 'bring', name the exact document in Korean in 'steps' (for example ask for 진료확인서 at check-in or payment), give the Korean sentences to request it in 'say', and in 'check' remind the user to confirm with their school or employer which document they accept. Only use facts from the conversation and the facts below. " + MED_FACTS + "You turn a conversation between an immigrant living in South Korea and their AI friend " + S.p.name + " into a short, practical summary the user can use later, for example at the counter. About the user: " + userFacts() + " Every sentence you write, especially the Korean ones, must fit this user's real situation and the conversation (for example, a student talks about their own class, not a child's teacher). Use ONLY what was actually said for every field except \"say\"; never add new advice." +
+      ' Reply with ONLY one JSON object: {"title": "Place · task, at most 5 words, in the user\'s language, like Bank · Open an account", "place": "the kind of place in 1 to 3 plain words, like the hospital, the bank or your child\'s school; never add notes, names or brackets", "summary": "one short sentence in the user\'s language that says what the user asked about, under 15 words", "deadline": "", "bring": ["items to bring, with the Korean name in parentheses if it came up"], "steps": ["short ordered steps"], "where": "place and opening hours if mentioned", "say": [{"ko": "a Korean sentence to say or show to staff", "meaning": "its meaning"}] (ALWAYS give 2 or 3 sentences the user would really say to the STAFF at that place for this task: first, Korean sentences ' + S.p.name + ' suggested for the staff in this call; then, if needed, natural polite sentences people actually use there, specific to this task, such as saying what they came for and describing their situation or symptoms as discussed in the call (if no details came up, a sentence asking what they need to do, such as how to register as a first-time patient). NEVER copy what the user said to ' + S.p.name + ' during the call, such as asking her to speak English or more slowly, and never use vague sentences like I am going to the hospital. At most one general sentence, such as asking staff to speak slowly), "contacts": [{"name": "", "number": ""}], "check": "where to confirm something uncertain", "words": [{"ko": "Korean word that came up", "meaning": ""}]}. Apart from say, use empty strings and empty arrays for anything that was not discussed. At most 6 items per list.';
   }
   function transcriptOf(c){
     var out = c.lines.map(function(l){ return (l.me ? "User: " : S.p.name + ": ") + l.text; });
@@ -1975,7 +1985,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     /* 2. At the place */
     if (m.where || m.say.length || m.check || m.contacts.length) {
       var place = (m.place || "").trim();
-      var g2 = group(IC_PIN, place ? "At " + place : "When you get there");
+      var g2 = group(IC_PIN, place ? (/^[a-z]/i.test(place) ? "At " + place : cap(place)) : "When you get there");
       if (m.where) g2.appendChild(el("div", "where", m.where));
       m.say.forEach(function(x){
         var w = el("div", "sayl"); w.appendChild(el("div", "gk", "Say or show")); var k = el("div", "ko", x.ko); k.lang = "ko"; w.appendChild(k); if (x.meaning) w.appendChild(el("div", "en", x.meaning));
