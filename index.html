@@ -63,7 +63,7 @@ input,select{font:inherit;color:var(--fg)}
 .hintro .hi-name{font-size:30px;font-weight:700;letter-spacing:-.01em}
 .hintro .hi-tag{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:rgba(140,155,255,.14);border-radius:999px;padding:5px 12px}
 .hintro .hi-text{margin:10px 0 0;max-width:310px;color:var(--muted);font-size:16px;line-height:1.55}
-.hintro .big{margin-top:auto}
+.hintro .hi-btns{align-self:stretch;display:flex;flex-direction:column;gap:22px;margin-top:12px}
 .hb .bub{background:var(--surface2);border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:15px;line-height:1.45}
 .link{font-size:13px;color:var(--muted);text-decoration:underline;align-self:center}
 
@@ -148,8 +148,8 @@ input,select{font:inherit;color:var(--fg)}
 .sect{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-top:6px}
 .row{background:var(--surface);border-radius:20px;padding:12px;display:flex;align-items:center;gap:12px}
 .row .main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
-.row.fake{cursor:default;user-select:none}
-.row.fake .ini{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
+.row.fake{cursor:default;user-select:none;padding-left:18px}
+.row.fake .ini{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
 .rnd{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .rnd.go{background:var(--go);color:#07130C}
 .rnd.gray{background:var(--line)}
@@ -404,8 +404,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="hi-tag">Between guide</div>
     <p class="hi-text">Hana is your AI guide. She'll ask you a few questions, then create your AI friend: someone from your country who has been through the same things in Korea.</p>
     <div style="flex:1"></div>
-    <button class="big" id="hiStart">Start talking with Hana</button>
-    <button class="link" id="hiBack">Back</button>
+    <div class="hi-btns"><button class="big" id="hiStart">Start talking with Hana</button><button class="link" id="hiBack">Back</button></div>
   </section>
 
   <!-- HANA CHAT -->
@@ -604,7 +603,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-05c</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-05e</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -970,6 +969,8 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function openHana(mode){
     hMode = mode; hHist = []; hBusy = false;
+    if (mode === "onboard" && S.hmic !== "ko") { S.hmic = "en"; store(); }
+    try { hLangPaint(); } catch(e) {}
     if (mode === "onboard") { S.p = JSON.parse(JSON.stringify(DEFAULT_P)); store(); }
     $("hMsgs").innerHTML = ""; $("hIn").value = "";
     $("hBack").hidden = mode === "onboard";
@@ -1085,12 +1086,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       }, function(e){ w.remove(); hBusy = false; hAdd("err", errorCopy(e) || "Hana couldn't finish your friend. Tap Try again."); hChips(["Try again"]); });
       return;
     }
-    if (hMode === "onboard" && (!S.hmic || S.hmic === "en" || S.hmic === "ko" || S.hmic === "dev")) { var lc = codeFor(text); if (lc && lc !== "en-US") { S.hmic = lc; S.hmicOwn = lc; store(); try { hLangPaint(); } catch(e) {} } }
+    if (hMode === "onboard") { var lc = codeFor(text); if (lc && lc !== "en-US") { S.hmicOwn = lc; store(); } }
     hBusy = true; hChips([]); hAdd("u", text); hHist.push({role:"user", content:text});
     var t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<b></b><b></b><b></b>"; $("hMsgs").appendChild(t); $("hMsgs").scrollTop = $("hMsgs").scrollHeight;
     ask(hanaRules(), hHist, {json:true}).then(function(r){
       t.remove(); r = r || {};
-      if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang)) && S.hmic !== r.lang) { S.hmic = String(r.lang); store(); try { hLangPaint(); } catch(e) {} }
+      if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang))) { if (hMode === "onboard") { S.hmicOwn = String(r.lang); store(); } else if (S.hmic !== r.lang) { S.hmic = String(r.lang); store(); try { hLangPaint(); } catch(e) {} } }
       var say = String(r.say || "").trim() || "…";
       hHist.push({role:"assistant", content: JSON.stringify(r)});
       hAdd("h", say);
@@ -1142,7 +1143,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("hLang").addEventListener("click", function(){
     var own = S.created && S.p.voice ? S.p.voice : (S.hmicOwn || null);
     if (S.hmic && S.hmic.indexOf("-") > 0) S.hmicOwn = S.hmic;
-    var order = (S.hmicOwn || own) ? [S.hmicOwn || own, "en", "ko"] : ["en", "ko", "dev"];
+    var order = hMode === "onboard" ? ["en", "ko"] : (S.hmicOwn || own) ? [S.hmicOwn || own, "en", "ko"] : ["en", "ko", "dev"];
     var i = order.indexOf(S.hmic); S.hmic = order[(i + 1) % order.length]; store(); hLangPaint();
     if (hOn) { hRestart = true; try { hRec && hRec.stop(); } catch(e) {} }
   });
