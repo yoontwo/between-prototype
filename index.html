@@ -58,6 +58,12 @@ input,select{font:inherit;color:var(--fg)}
 .welcome h1{margin:0;font-size:34px;line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
 .welcome p{margin:0;color:var(--muted);font-size:16px;line-height:1.5}
 .hb{display:flex;gap:12px;align-items:flex-end}
+.hintro{align-items:center;text-align:center;padding-block:76px 34px;gap:10px}
+.hintro .hi-av{width:128px;height:128px;margin-bottom:10px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+.hintro .hi-name{font-size:30px;font-weight:700;letter-spacing:-.01em}
+.hintro .hi-tag{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);background:rgba(140,155,255,.14);border-radius:999px;padding:5px 12px}
+.hintro .hi-text{margin:10px 0 0;max-width:310px;color:var(--muted);font-size:16px;line-height:1.55}
+.hintro .big{margin-top:auto}
 .hb .bub{background:var(--surface2);border-radius:20px 20px 20px 6px;padding:14px 16px;font-size:15px;line-height:1.45}
 .link{font-size:13px;color:var(--muted);text-decoration:underline;align-self:center}
 
@@ -142,6 +148,8 @@ input,select{font:inherit;color:var(--fg)}
 .sect{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-top:6px}
 .row{background:var(--surface);border-radius:20px;padding:12px;display:flex;align-items:center;gap:12px}
 .row .main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
+.row.fake{cursor:default;user-select:none}
+.row.fake .ini{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
 .rnd{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .rnd.go{background:var(--go);color:#07130C}
 .rnd.gray{background:var(--line)}
@@ -388,6 +396,18 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <button class="link" id="wConn">Connection settings</button>
   </section>
 
+  <!-- HANA INTRO: Hana is the guide, not the AI friend -->
+  <section class="screen hintro pad" id="hintro" hidden>
+    <div style="flex:1"></div>
+    <div class="av hi-av" data-hana></div>
+    <div class="hi-name">Hana</div>
+    <div class="hi-tag">Between guide</div>
+    <p class="hi-text">Hana is your AI guide. She'll ask you a few questions, then create your AI friend: someone from your country who has been through the same things in Korea.</p>
+    <div style="flex:1"></div>
+    <button class="big" id="hiStart">Start talking with Hana</button>
+    <button class="link" id="hiBack">Back</button>
+  </section>
+
   <!-- HANA CHAT -->
   <section class="screen" id="hana" hidden>
     <div class="hdr pad">
@@ -516,6 +536,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       <button class="rnd gray" id="msgBtn" aria-label="Message"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></button>
       <button class="rnd go" id="callBtn" aria-label="Video call"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3"></rect><path d="M16 10l5-3v10l-5-3z"></path></svg></button>
     </div>
+    <div id="fakeContacts" style="display:flex;flex-direction:column;gap:10px"></div>
     <div class="sect">BETWEEN GUIDE</div>
     <div class="row">
       <button class="main" id="hanaBtn">
@@ -583,7 +604,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-02g</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-05c</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -791,7 +812,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   paintHana();
 
   /* ---------- screens ---------- */
-  var SCREENS = ["welcome","hana","meet","contacts","call","chat","log","fu"];
+  var SCREENS = ["welcome","hintro","hana","meet","contacts","call","chat","log","fu"];
   function show(id){ SCREENS.forEach(function(s){ $(s).hidden = s !== id; }); }
   function toast(t){ $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ $("toast").hidden = true; }, 2600); }
 
@@ -896,7 +917,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var LANG_CODES = [[/vietnam/, "vi-VN"], [/mandarin|chinese|china/, "zh-CN"], [/cantonese|hong ?kong/, "zh-HK"], [/tagalog|filipino|philippin/, "fil-PH"], [/thai/, "th-TH"], [/mongol/, "mn-MN"], [/uzbek/, "uz-UZ"], [/kazakh/, "kk-KZ"], [/russia/, "ru-RU"], [/japan/, "ja-JP"], [/indonesia/, "id-ID"], [/khmer|cambodia/, "km-KH"], [/nepal/, "ne-NP"], [/burm|myanmar/, "my-MM"], [/lao/, "lo-LA"], [/hindi|india/, "hi-IN"], [/bengali|bangla/, "bn-BD"], [/urdu|pakistan/, "ur-PK"], [/sinhala|sri ?lanka/, "si-LK"], [/malay/, "ms-MY"], [/spanish|spain|mexic|colomb|peru|argentin/, "es-ES"], [/portugu|brazil/, "pt-BR"], [/french|france/, "fr-FR"], [/german/, "de-DE"], [/swed/, "sv-SE"], [/norw/, "nb-NO"], [/dan(ish|mark)/, "da-DK"], [/finn/, "fi-FI"], [/dutch|netherland/, "nl-NL"], [/polish|poland/, "pl-PL"], [/ukrain/, "uk-UA"], [/turk/, "tr-TR"], [/arab|egypt|saudi|morocc/, "ar-SA"], [/persian|farsi|iran/, "fa-IR"], [/swahili|kenya|tanzan/, "sw-KE"], [/italian|italy/, "it-IT"], [/english|america|canada|australia|britain|england|nigeria|ghana/, "en-US"]];
   function codeFor(text){ var t = String(text || "").toLowerCase(); for (var i = 0; i < LANG_CODES.length; i++) if (LANG_CODES[i][0].test(t)) return LANG_CODES[i][1]; return ""; }
   function homeCode(){ return S.p.voice && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(S.p.voice) ? S.p.voice : (codeFor(S.p.lang) || codeFor(S.p.country) || "en-US"); }
-  function micLang(){ return S.mic === "en" ? "en-US" : S.mic === "home" ? homeCode() : "ko-KR"; }
+  function micLang(){ if (koNext && on) return "ko-KR"; return S.mic === "en" ? "en-US" : S.mic === "home" ? homeCode() : "ko-KR"; }
   function micLabel(){ return S.mic === "en" ? "English" : S.mic === "home" ? (S.p.lang || langName(homeCode())) : "한국어"; }
 
   /* ======================= HANA ======================= */
@@ -1185,11 +1206,58 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("meetSave").addEventListener("click", function(){ S.created = true; store(); renderContacts(); show("contacts"); toast(S.p.name + " was saved to your contacts"); });
 
   /* ======================= CONTACTS ======================= */
+  /* Two ordinary phone contacts (not clickable), named like people from the user's country, so the AI friend sits in a normal contact list. */
+  var CONTACT_NAMES = [
+    [/viet/, ["Nguyễn Minh Anh", "Trần Văn Hùng", "Lê Thị Hoa", "Phạm Quốc Bảo", "Hoàng Thu Trang"]],
+    [/china|chinese|taiwan/, ["Wang Fang", "Li Wei", "Zhang Min", "Liu Yang", "Chen Jing"]],
+    [/philipp|filip/, ["Maria Santos", "Juan Dela Cruz", "Angelica Reyes", "Mark Bautista", "Joy Villanueva"]],
+    [/kazakh/, ["Aruzhan Nurlanovna", "Yerlan Bekov", "Dana Serikovna", "Nursultan Abenov", "Madina Saparova"]],
+    [/uzbek/, ["Dilnoza Karimova", "Jasur Rakhimov", "Malika Yusupova", "Bekzod Tursunov"]],
+    [/russia/, ["Anna Ivanova", "Dmitry Petrov", "Olga Smirnova", "Sergey Volkov"]],
+    [/mongol/, ["Bat-Erdene", "Oyunchimeg", "Enkhjargal", "Tsetseg"]],
+    [/thai/, ["Somchai Srisuk", "Nattaya Wong", "Kanya Chaiyo", "Anan Boonmee"]],
+    [/cambod|khmer/, ["Sokha Chan", "Dara Kim", "Sreymom Heng", "Vannak Sok"]],
+    [/nepal/, ["Sita Gurung", "Ramesh Thapa", "Anita Shrestha", "Bikash Rai"]],
+    [/indones/, ["Siti Rahma", "Budi Santoso", "Dewi Lestari", "Agus Wijaya"]],
+    [/japan/, ["Yuki Tanaka", "Haruto Sato", "Aoi Suzuki", "Ren Takahashi"]],
+    [/myanmar|burm/, ["Aung Kyaw", "Thandar Win", "Su Myat", "Zaw Min"]],
+    [/sri ?lanka/, ["Nimal Perera", "Dilani Silva", "Kasun Fernando"]],
+    [/india/, ["Priya Sharma", "Rahul Verma", "Ananya Iyer", "Arjun Patel"]],
+    [/pakistan/, ["Ayesha Khan", "Ali Raza", "Fatima Malik"]],
+    [/bangla/, ["Nusrat Jahan", "Rahim Uddin", "Farhana Akter"]],
+    [/sweden|swed/, ["Erik Johansson", "Anna Lindqvist", "Lars Nilsson"]],
+    [/german/, ["Lena Müller", "Jonas Schmidt", "Sophie Weber"]],
+    [/france|french/, ["Camille Martin", "Lucas Bernard", "Chloé Dubois"]],
+    [/mexic|spain|colomb|peru|argentin|chile/, ["María García", "José Hernández", "Sofía López", "Carlos Martínez"]],
+    [/brazil|portug/, ["Ana Souza", "João Silva", "Beatriz Costa"]],
+    [/nigeria/, ["Chioma Okafor", "Emeka Obi", "Aisha Bello"]],
+    [/united states|america|usa|\bus\b|canada|australia|uk|britain|england/, ["Emily Johnson", "Michael Brown", "Sarah Miller", "David Wilson"]]
+  ];
+  var FAKE_COLORS = ["#6C7AE0", "#2FA37A", "#C07A3E", "#B0577E", "#4F8FB8"];
+  function renderFakeContacts(){
+    var box = $("fakeContacts"); if (!box) return; box.innerHTML = "";
+    var c = String(S.p.country || "").toLowerCase(), list = null;
+    for (var i = 0; i < CONTACT_NAMES.length; i++) if (CONTACT_NAMES[i][0].test(c)) { list = CONTACT_NAMES[i][1]; break; }
+    if (!list) list = ["Alex Kim", "Sam Lee"];
+    var first = String(S.p.name || "").toLowerCase().split(" ")[0];
+    list = list.filter(function(n){ return n.toLowerCase().split(" ")[0] !== first; });
+    var h = 0, key = (S.p.name || "") + c; for (var k = 0; k < key.length; k++) h = (h * 31 + key.charCodeAt(k)) >>> 0;
+    var picks = [list[h % list.length], list[(h + 1) % list.length]];
+    picks.forEach(function(n, j){
+      var row = document.createElement("div"); row.className = "row fake"; row.setAttribute("aria-disabled", "true");
+      var ini = document.createElement("div"); ini.className = "ini"; ini.style.background = FAKE_COLORS[(h + j) % FAKE_COLORS.length]; ini.textContent = n.charAt(0);
+      var txt = document.createElement("div"); txt.style.minWidth = "0";
+      var nm = document.createElement("div"); nm.className = "nm"; nm.textContent = n;
+      var sb = document.createElement("div"); sb.className = "sub"; sb.textContent = "Mobile";
+      txt.appendChild(nm); txt.appendChild(sb); row.appendChild(ini); row.appendChild(txt); box.appendChild(row);
+    });
+  }
   function renderContacts(){
     var p = S.p;
     $("cAv").innerHTML = portrait(friendLook()); $("cName").textContent = p.name;
     $("cSub").textContent = p.country ? "From " + p.country : "Your AI friend";
     $("callBtn").setAttribute("aria-label", "Video call " + p.name);
+    renderFakeContacts();
     renderRecent(); setEngine();
   }
   function renderRecent(){
@@ -1228,7 +1296,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store();
     S.calls = []; store(); $("connSheet").hidden = true; show("welcome");
   });
-  $("wStart").addEventListener("click", function(){ openHana("onboard"); });
+  $("wStart").addEventListener("click", function(){ show("hintro"); });
+  $("hiStart").addEventListener("click", function(){ openHana("onboard"); });
+  $("hiBack").addEventListener("click", function(){ show("welcome"); });
 
 
   /* ======================= MESSAGES ======================= */
@@ -1500,30 +1570,57 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       return out;
     });
   }
+  /* Split a reply so longer Korean sentences are read as Korean (same voice), and the rest in the user's language. */
+  function elRuns(text){
+    var runs = [];
+    splitScripts(text).forEach(function(sg){
+      var ko = sg.ko && (sg.text.match(/[가-힣]/g) || []).length >= 4;
+      var last = runs[runs.length - 1];
+      if (last && last.ko === ko) last.text += sg.text; else runs.push({ko:ko, text:sg.text});
+    });
+    runs = runs.filter(function(r){ return r.text.trim(); });
+    return runs.length ? runs : [{ko:false, text:text}];
+  }
   function elSpeak(text, onStart, onEnd, onFail){
-    var ctrl = new AbortController(), stopped = false, wanted = S.elVoice;
+    var ctrl = new AbortController(), stopped = false, wanted = S.elVoice, runs = elRuns(text);
     function fail(msg){ if (stopped) return; if (msg) elStatus(msg); onFail(); }
-    function play(b, v){
-      if (stopped) return;
+    function req(v, run){
+      var body = {text:run.text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}};
+      if (run.ko) body.language_code = "ko";
+      return fetch("https://api.elevenlabs.io/v1/text-to-speech/" + v + "?output_format=mp3_44100_64", {
+        method:"POST", signal:ctrl.signal,
+        headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
+        body: JSON.stringify(body)
+      });
+    }
+    function playQueue(blobs, v){
+      var i = 0, started = false;
       if (S.elVoiceOk !== v) { S.elVoiceOk = v; store(); }
-      var url = URL.createObjectURL(b); if (!elPlayer) elPlayer = new Audio(); elAudio = elPlayer;
-      elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; onEnd(); };
-      elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; fail("The browser could not play the ElevenLabs audio. Using the browser voice."); };
-      elAudio.src = url;
-      var pl = elAudio.play();
-      if (pl && pl.then) pl.then(function(){ elStatus("ElevenLabs voice is working." + (wanted && wanted !== v ? " The voice you picked needs a paid plan, so a free voice is used." : "")); }, function(err){ if (elAudio) { elAudio.onended = elAudio.onerror = null; } elAudio = null; fail("The browser blocked the audio (" + (err && err.name || "blocked") + "). Tap the screen once, then try again."); });
-      if (onStart) onStart();
+      function next(){
+        if (stopped) return;
+        if (i >= blobs.length) { elAudio = null; onEnd(); return; }
+        Promise.resolve(blobs[i++]).then(function(b){
+          if (stopped) return;
+          if (!b) { next(); return; }
+          var url = URL.createObjectURL(b); if (!elPlayer) elPlayer = new Audio(); elAudio = elPlayer;
+          elAudio.onended = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; next(); };
+          elAudio.onerror = function(){ URL.revokeObjectURL(url); elAudio.onended = elAudio.onerror = null; elAudio = null; if (!started) fail("The browser could not play the ElevenLabs audio. Using the browser voice."); else next(); };
+          elAudio.src = url;
+          var pl = elAudio.play();
+          if (pl && pl.then) pl.then(function(){ if (!started) { started = true; elStatus("ElevenLabs voice is working." + (wanted && wanted !== v ? " The voice you picked needs a paid plan, so a free voice is used." : "")); if (onStart) onStart(); } }, function(err){ if (elAudio) { elAudio.onended = elAudio.onerror = null; } elAudio = null; if (!started) fail("The browser blocked the audio (" + (err && err.name || "blocked") + "). Tap the screen once, then try again."); else next(); });
+        });
+      }
+      next();
     }
     function tryAt(list, i){
       if (stopped) return;
       if (i >= list.length) { elDead = true; fail("No ElevenLabs voice could be used with this plan. Using the browser voice."); return; }
       var v = list[i];
-      fetch("https://api.elevenlabs.io/v1/text-to-speech/" + v + "?output_format=mp3_44100_64", {
-        method:"POST", signal:ctrl.signal,
-        headers:{"xi-api-key":S.elKey, "content-type":"application/json", "accept":"audio/mpeg"},
-        body: JSON.stringify({text:text, model_id:"eleven_flash_v2_5", voice_settings:{stability:0.45, similarity_boost:0.8, style:0.2, use_speaker_boost:true}})
-      }).then(function(r){
-        if (r.ok) return r.blob().then(function(b){ play(b, v); });
+      req(v, runs[0]).then(function(r){
+        if (r.ok) return r.blob().then(function(b0){
+          var rest = runs.slice(1).map(function(run){ return req(v, run).then(function(r2){ return r2.ok ? r2.blob() : null; }, function(){ return null; }); });
+          playQueue([b0].concat(rest), v);
+        });
         return r.text().then(function(t){
           var m = ""; try { var j = JSON.parse(t); m = (j.detail && (j.detail.message || j.detail.status || j.detail)) || ""; } catch(e) {}
           m = String(m || "");
@@ -1575,16 +1672,24 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function hush(){ speakToken++; speaking = false; if (elStop) { elStop(); elStop = null; } try { window.speechSynthesis && speechSynthesis.cancel(); } catch(e) {} }
 
   var TAPPED = " (I tapped this as a button. I haven't told you my exact question yet. Reply with one short, friendly question about what exactly I need. Don't explain or give steps yet.)";
+  /* Speech recognition hears one language at a time. When the friend asks the user to say a Korean sentence,
+     her reply ends with [listen:ko], and the mic listens in Korean for that one answer. */
+  var koNext = false, TAG_KO = /\s*\[listen:ko\]\s*/ig;
+  var CALL_LANG_RULE = "\nListening: the app hears the user in one language at a time. When you ask the user to say a Korean sentence out loud right now (practice, role-play, repeating after you), end your reply with the tag [listen:ko] so the app listens in Korean for their answer; never use the tag otherwise. Korean place names or words said inside another language may reach you garbled; if a name looks odd, guess the likely Korean place or word and confirm it in a few words.\n";
   function turn(text, visible, tapped){
+    if (koNext) { koNext = false; $("langLabel").textContent = micLabel(); }
     busy = true; note(""); stopListening();
     if (visible) lines.push({me:true, text:text});
     history.push({role:"user", content: text + (tapped ? TAPPED : "")}); if (history.length > 30) history = history.slice(-30);
     mood = "thinking"; face("thinking"); state("think"); renderCaps();
     var streamed = false;
-    ask(friendRules(callMode) + ctxRules(), history, {onText:function(t){ if (!on) return; if (!streamed) { streamed = true; state(""); } renderCaps(t); }})
+    ask(friendRules(callMode) + ctxRules() + CALL_LANG_RULE, history, {onText:function(t){ if (!on) return; if (!streamed) { streamed = true; state(""); } renderCaps(String(t).replace(TAG_KO, " ").replace(/\s*\[listen[^\]]*$/i, "")); }})
       .then(function(reply){
         if (!on) return;
-        reply = String(reply || "").trim() || "…";
+        reply = String(reply || "");
+        if (TAG_KO.test(reply)) { koNext = true; }
+        TAG_KO.lastIndex = 0; reply = reply.replace(TAG_KO, " ").trim() || "…";
+        if (koNext) $("langLabel").textContent = "한국어 (your turn)";
         history.push({role:"assistant", content:reply}); lines.push({me:false, text:reply});
         mood = ""; busy = false; state(""); renderCaps();
         speak(reply, function(){ if (on) listen(); });
@@ -1750,7 +1855,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     setMuted(!muted);
   });
   $("ccBtn").addEventListener("click", function(){ showCaps = !showCaps; this.classList.toggle("lit", showCaps); this.setAttribute("aria-pressed", String(showCaps)); renderCaps(); });
-  $("langBtn").addEventListener("click", function(){ S.mic = S.mic === "ko" ? "en" : S.mic === "en" ? "home" : "ko"; store(); $("langLabel").textContent = micLabel(); if (recOn) { stopListening(); setTimeout(listen, 200); } });
+  $("langBtn").addEventListener("click", function(){ koNext = false; S.mic = S.mic === "ko" ? "en" : S.mic === "en" ? "home" : "ko"; store(); $("langLabel").textContent = micLabel(); if (recOn) { stopListening(); setTimeout(listen, 200); } });
   function openKb(){ typing = true; $("typebar").hidden = false; stopListening(); state(""); setTimeout(function(){ $("msg").focus(); }, 50); }
   function closeKb(){ typing = false; $("typebar").hidden = true; state(""); listen(); }
   $("typebar").addEventListener("submit", function(e){ e.preventDefault(); var t = $("msg").value; $("msg").value = ""; send(t); });
