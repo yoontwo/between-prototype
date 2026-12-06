@@ -602,7 +602,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-06d</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-06e</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -715,7 +715,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function uiSchedule(){ if (UI.timer || UI.busy) return; UI.timer = setTimeout(uiFlush, 120); }
   function uiFlush(){
-    UI.timer = null; var keys = Object.keys(UI.queue).filter(function(k){ return !UI.dict[k]; }).slice(0, 80); UI.queue = {};
+    UI.timer = null; if (!UI.dict) { UI.queue = {}; return; } var keys = Object.keys(UI.queue).filter(function(k){ return !UI.dict[k]; }).slice(0, 80); UI.queue = {};
     if (!keys.length) return;
     if (!connected()) { keys.forEach(function(k){ UI.queue[k] = 1; }); UI.timer = setTimeout(uiFlush, 1500); return; }
     UI.busy = true; var lang = UI.lang;
@@ -894,7 +894,9 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
 
   /* ---------- screens ---------- */
   var SCREENS = ["welcome","hintro","hana","meet","contacts","call","chat","log","fu"];
-  function show(id){ SCREENS.forEach(function(s){ $(s).hidden = s !== id; }); }
+  function show(id){ SCREENS.forEach(function(s){ $(s).hidden = s !== id; });
+    /* the welcome screen always starts in English: a new person may be holding the device */
+    if (id === "welcome" && !S.created && (S.hmicOwn || S.hmic !== "en")) { S.hmic = "en"; S.hmicOwn = ""; store(); if (typeof uiSetLang === "function") uiSetLang(); } }
   function toast(t){ $("toast").textContent = t; $("toast").hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function(){ $("toast").hidden = true; }, 2600); }
 
   /* ---------- reaching Claude ---------- */
