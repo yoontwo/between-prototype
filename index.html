@@ -150,7 +150,9 @@ input,select{font:inherit;color:var(--fg)}
 .sect{font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-top:6px}
 .row{background:var(--surface);border-radius:20px;padding:12px;display:flex;align-items:center;gap:12px}
 .row .main{flex:1;min-width:0;display:flex;align-items:center;gap:12px;text-align:left}
-.row.fake .main{cursor:default}
+.row.fake .main{cursor:default;padding:1px 6px}
+.row .main .nm>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .main>div:last-child{min-width:0;flex:1}
 .row.fake .ini{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;color:#fff;flex-shrink:0}
 .rnd{width:46px;height:46px;border-radius:23px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .rnd.go{background:var(--go);color:#07130C}
@@ -600,7 +602,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-06a</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-06b</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -667,10 +669,88 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   var DEFAULT_P = {name:"", country:"", lang:"", voice:"", look:"teal", skin:"fair", hair:"black", style:"bob",
     hard:"", tone:"warm and casual, like a close friend", talk:"mostly English with easy Korean phrases", about:"", user:""};
   var FIELDS = ["name","country","lang","voice","look","skin","hair","style","eyes","face","nose","lips","brows","hard","tone","talk","about","user","greetLine","role","helper","alone"];
-  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"home", micAuto:false, hmic:"en", hmicOwn:"", apiKey:"", model:"claude-haiku-5-5", elKey:"", elVoice:"", elVoiceOk:""};
+  var S = {created:false, p:JSON.parse(JSON.stringify(DEFAULT_P)), chat:[], calls:[], mic:"home", micAuto:false, hmic:"en", hmicOwn:"", apiKey:"", model:"claude-haiku-5-5", elKey:"", elVoice:"", elVoiceOk:"", i18n:{}};
   try { var sv = JSON.parse(localStorage.getItem("ieum-live6") || "null"); if (sv) { for (var k in sv) if (k in S) S[k] = sv[k]; S.p = Object.assign({}, DEFAULT_P, S.p || {}); } } catch(e) {}
   try { if (localStorage.getItem("between-theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch(e) {}
   function store(){ try { localStorage.setItem("ieum-live6", JSON.stringify(S)); } catch(e) {} }
+
+  /* ---------- the whole interface in the user's language ----------
+     Every piece of interface text is written in English in this file. Once the user's language is known
+     (from the talk with Hana, or the friend's profile), visible English text is translated by Claude in
+     small batches, kept in this browser, and swapped in place. Chat bubbles, captions, names and anything
+     containing Korean are left exactly as they are. */
+  var UI = {lang:"", dict:null, queue:{}, timer:null, busy:false, obs:null};
+  var UI_SKIP = ".m.h, .m.u, .m.pic, .cap, .caps, .typing, .nm, .ko, script, style, #staffKo, .noi18n";
+  function uiCode(){ return S.created && S.p.voice ? S.p.voice : (S.hmicOwn || ""); }
+  function uiName(){ return S.created && S.p.lang ? S.p.lang : langName(uiCode()); }
+  function uiTranslatable(t){ return /[A-Za-z]{2}/.test(t) && !/[^\x00-\x7F\u00B7\u2026\u25B6\u2192\u2190\u2018\u2019\u201C\u201D\u2013\u2014\u2713\u2714\u2022\u2039\u203A]/.test(t) && t.length <= 240; }
+  function uiSkip(node){ var e = node.nodeType === 1 ? node : node.parentElement; return !e || !!(e.closest && e.closest(UI_SKIP)); }
+  function uiDo(node){
+    if (!UI.dict) return;
+    if (node.nodeType === 3) {
+      var cur = node.nodeValue;
+      if (node.__uiOut !== undefined && cur === node.__uiOut) return;
+      node.__uiSrc = cur; var key = cur.trim();
+      if (!key || !uiTranslatable(key) || uiSkip(node)) return;
+      var tr = UI.dict[key];
+      if (tr) { var out = cur.replace(key, tr); node.__uiOut = out; node.nodeValue = out; }
+      else { UI.queue[key] = 1; uiSchedule(); }
+    } else if (node.nodeType === 1) {
+      if (node.matches && node.matches(UI_SKIP)) return;
+      if (node.placeholder && uiTranslatable(node.placeholder)) {
+        var ph = node.__uiPhOut === node.placeholder ? node.__uiPh : node.placeholder; node.__uiPh = ph;
+        if (UI.dict[ph]) { node.__uiPhOut = UI.dict[ph]; if (node.placeholder !== UI.dict[ph]) node.placeholder = UI.dict[ph]; } else { UI.queue[ph] = 1; uiSchedule(); }
+      }
+      for (var c = node.firstChild; c; c = c.nextSibling) uiDo(c);
+    }
+  }
+  function uiRestore(node){
+    if (node.nodeType === 3) { if (node.__uiSrc !== undefined && node.nodeValue === node.__uiOut) node.nodeValue = node.__uiSrc; node.__uiOut = undefined; }
+    else if (node.nodeType === 1) { if (node.__uiPh && node.placeholder === node.__uiPhOut) node.placeholder = node.__uiPh; for (var c = node.firstChild; c; c = c.nextSibling) uiRestore(c); }
+  }
+  function uiSchedule(){ if (UI.timer || UI.busy) return; UI.timer = setTimeout(uiFlush, 120); }
+  function uiFlush(){
+    UI.timer = null; var keys = Object.keys(UI.queue).filter(function(k){ return !UI.dict[k]; }).slice(0, 80); UI.queue = {};
+    if (!keys.length) return;
+    if (!connected()) { keys.forEach(function(k){ UI.queue[k] = 1; }); UI.timer = setTimeout(uiFlush, 1500); return; }
+    UI.busy = true; var lang = UI.lang;
+    uiAsk(keys, uiName()).then(function(list){
+      if (lang === UI.lang && UI.dict) { keys.forEach(function(k, i){ var v = list[i]; if (typeof v === "string" && v.trim()) UI.dict[k] = v.trim(); }); S.i18n[lang] = UI.dict; store(); uiDo(document.body); }
+    }, function(){}).then(function(){ UI.busy = false; if (Object.keys(UI.queue).length) uiSchedule(); });
+  }
+  function uiAsk(keys, name){
+    var prompt = "Translate each short piece of mobile app interface text from English into " + name + ". Keep it short and natural for buttons, labels and headings. Keep names, numbers, times, dates, emoji and symbols such as · … → as they are, and keep the word AI. Reply with ONLY one JSON object: {\"t\": [the translations, in the same order, exactly " + keys.length + " strings]}.\n\n" + JSON.stringify(keys);
+    var msgs = [{role:"user", content:prompt}];
+    if (sampleFn) return sampleFn.json(msgs, {modelTier:"quick"}).then(function(r){ return (r && r.t) || []; });
+    if (!S.apiKey) return Promise.reject({});
+    return fetch("https://api.anthropic.com/v1/messages", {method:"POST",
+      headers:{"content-type":"application/json","x-api-key":S.apiKey,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+      body: JSON.stringify({model:"claude-haiku-5-5", max_tokens:4000, messages:msgs})
+    }).then(function(r){ return r.json(); }).then(function(j){
+      var text = (j.content || []).filter(function(c){ return c.type === "text"; }).map(function(c){ return c.text; }).join("");
+      return (parseJSON(text) || {}).t || [];
+    });
+  }
+  function uiSetLang(){
+    var code = uiCode(), on = code && !/^en/i.test(code);
+    if ((on ? code : "") === UI.lang) return;
+    if (UI.lang) uiRestore(document.body);
+    UI.lang = on ? code : ""; UI.dict = on ? (S.i18n[code] = S.i18n[code] || {}) : null;
+    document.documentElement.lang = on ? code.split("-")[0] : "en";
+    if (!on) return;
+    if (!UI.obs) {
+      UI.obs = new MutationObserver(function(ms){
+        if (!UI.dict) return;
+        ms.forEach(function(m){
+          if (m.type === "characterData") uiDo(m.target);
+          else if (m.type === "attributes") uiDo(m.target);
+          else m.addedNodes.forEach(function(n){ uiDo(n); });
+        });
+      });
+      UI.obs.observe(document.body, {childList:true, subtree:true, characterData:true, attributes:true, attributeFilter:["placeholder"]});
+    }
+    uiDo(document.body);
+  }
   /* a shared link can carry the key after #key= : it is saved in this browser and removed from the address bar */
   try {
     var hk = (location.hash.match(/[#&]key=([^&]+)/) || [])[1];
@@ -927,7 +1007,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       ? "This is the user's first time and no friend exists yet. Through a short, natural conversation, learn: where they are from and their home language (the language they want to talk in), how long they have lived in Korea, what they do in Korea (for example working, studying, or staying at home), whether they have children and how old they are, which places they go to often in daily life where Korean gets hard (ask this as one question and include 'pick' so they can choose up to 4 places; if they also mention what is hard there, remember it), and who they usually ask for help. React kindly to each answer before the next question. Ask about what they do and about children as two separate questions, never in one question. Skip anything the user already told you. Any country is fine. Once you have those answers (usually after six or seven), set done to true and say you will now make their friend. Leave changes empty during this conversation; the friend is built in a separate step.\n"
       : "The user already has the friend above. Help them change anything about her through conversation: name, background, how she talks, how much Korean she uses, what she helps with, her look, extra details, or things she should know about the user. After a change, confirm it in plain words. Changes apply right away and chats and call history stay. If the user asks something else, answer briefly and kindly; for everyday questions remind them their friend can help on a call. done is always false here.\n";
     return common + mode +
-      "Reply with ONLY one JSON object: {\"lang\": BCP-47 code of the user's first language, the one you are now talking in (like zh-CN, vi-VN, fil-PH, ko-KR, en-US); include it in every reply once you know it, otherwise omit, \"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them in the user's first language, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user, written in English (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Wedding hall, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
+      "Reply with ONLY one JSON object: {\"lang\": BCP-47 code of the user's first language, the one you are now talking in (like zh-CN, vi-VN, fil-PH, ko-KR, en-US); include it in every reply once you know it, otherwise omit, \"say\": string, \"changes\": object with only the fields to change (or {}), \"done\": boolean, \"options\": array of up to 3 short quick replies the user might tap next, written as the user would say them in the user's first language, \"pick\": only when asking which places the user goes to often: {\"options\": 8 to 10 short place names fitted to this user, written in the user's first language once you know it, otherwise English (for example Hospital, Bank, Child's school, My school, Work, Immigration office, Wedding hall, Community center, Pharmacy, Landlord), \"max\": 4}; otherwise omit}.\n" +
       "Fields: name, country, lang (her home language), voice (BCP-47 code of that language, like vi-VN or sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with), tone (how she talks), talk (how much Korean she uses), about (one or two sentences of extra detail about her), user (short notes about the user; keep earlier notes and add new ones). Also: role (the user's situation: one of parent, student, both, other). Also: topics (the user's call buttons: up to 4 different places, an array of {icon, label, ask, situations: [3 x {label, ask}]}; icon is one of hospital, bank, school, office, work, home, shop, transit, phone, care, other). Change topics when the user asks to change their buttons or says their daily life changed. If you change lang, also set greetLine to the greeting \"Hi! It's good to see you. What can I help you with today?\" in the new language.";
   }
   var PRESETS = function(){ var n = S.p.name; return ["Change " + n + "'s name", "Make " + n + " speak more Korean", "Change how " + n + " talks", "Tell " + n + " something new about me"]; };
@@ -952,7 +1032,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       });
       box.appendChild(b);
     });
-    upd(); done.addEventListener("click", function(){ if (chosen.length) hSend("I often go to: " + chosen.join(", ") + "."); });
+    upd(); done.addEventListener("click", function(){ if (chosen.length) hSend(UI.lang ? chosen.join(", ") : "I often go to: " + chosen.join(", ") + "."); });
     box.appendChild(done);
     $("hMsgs").scrollTop = $("hMsgs").scrollHeight;
     $("hIn").placeholder = "Or type other places";
@@ -1054,7 +1134,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
       var j = parseJSON(m.content); return "Hana: " + (j.say || "");
     }).filter(Boolean).join("\n");
     var sys = "You create the AI friend for a user of Between, an app for immigrant parents living in South Korea. The friend is a fictional peer mentor: a woman from the SAME country as the user who speaks the SAME home language, has lived in Korea several years longer than the user, and has already been through the same hard situations. Base everything on the conversation; never default to a country the user did not mention. Give her an appearance that a woman from that country could naturally have, drawn respectfully with no caricature: choose skin, hair color, hairstyle, eyes, face shape, nose, lips and brows that fit people from that country, with natural variety. Match her life to the user's: if the user is raising children, she has raised children in Korea; if the user is a student, she studied in Korea before.\n" +
-      "Reply with ONLY one JSON object containing ALL of these fields: name (a fitting first name from the user's culture, or the name the user asked for), country, lang (home language), voice (BCP-47 code of that language, like sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with, short phrase), tone (how she talks, 3 to 6 plain English words such as \"warm and patient, like an older sister\"), talk (how much Korean she uses, 3 to 8 plain English words such as \"your language, with easy Korean phrases\"), about (two short, plain English sentences about her life in Korea, at most 14 words each: city, family, years in Korea), user (short notes about the user from the conversation), role (the user's situation: parent, student, both, or other), helper (who the user usually asks for help, as a short phrase from the user's point of view such as \"your daughter\", \"your husband\", \"a friend from church\"; empty if no one), alone (\"yes\" if the user said they have no one to ask or usually handle things alone, otherwise \"no\"), topics (one button per place the user said they go to often, up to 4 DIFFERENT places, never two buttons for the same place: an array of {\"icon\": one of hospital, bank, school, office, work, home, shop, transit, phone, care, other; \"label\": 1 to 3 English words naming the place for this user, such as \"Child's school\" or \"Kids' clinic\"; \"ask\": a first-person sentence about that place, such as \"I have a question about my child's school.\"; \"situations\": exactly 3 common situations at that place, putting first anything the user said was hard there, each {\"label\": 2 to 4 English words such as \"Read a school notice\", \"ask\": the first-person question the user would say}}), greetLine (the greeting \"Hi! It's good to see you. What can I help you with today?\" said naturally in her home language).";
+      "Reply with ONLY one JSON object containing ALL of these fields: name (a fitting first name from the user's culture, or the name the user asked for), country, lang (home language), voice (BCP-47 code of that language, like sv-SE), look (cardigan color: one of teal, sage, navy, rust, plum), skin (skin tone: one of porcelain, light, fair, olive, tan, brown, deep), hair (hair color: one of black, darkbrown, brown, blonde, red, gray), style (hairstyle: one of curly, bob, long, bun, wavy), eyes (one of monolid, almond, round), face (face shape: one of oval, round, long, square, heart), nose (one of narrow, medium, wide), lips (one of thin, medium, full), brows (one of thin, medium, thick, straight), hard (what she has been through and helps with, short phrase), tone (how she talks, 3 to 6 plain words in the user's first language, such as \"warm and patient, like an older sister\"), talk (how much Korean she uses, 3 to 8 plain English words such as \"your language, with easy Korean phrases\"), about (two short, plain English sentences about her life in Korea, at most 14 words each: city, family, years in Korea), user (short notes about the user from the conversation), role (the user's situation: parent, student, both, or other), helper (who the user usually asks for help, as a short phrase from the user's point of view such as \"your daughter\", \"your husband\", \"a friend from church\"; empty if no one), alone (\"yes\" if the user said they have no one to ask or usually handle things alone, otherwise \"no\"), topics (one button per place the user said they go to often, up to 4 DIFFERENT places, never two buttons for the same place: an array of {\"icon\": one of hospital, bank, school, office, work, home, shop, transit, phone, care, other; \"label\": 1 to 3 words in the user's first language naming the place for this user, such as \"Child's school\" or \"Kids' clinic\"; \"ask\": a first-person sentence about that place, such as \"I have a question about my child's school.\"; \"situations\": exactly 3 common situations at that place, putting first anything the user said was hard there, each {\"label\": 2 to 4 words in the user's first language, such as \"Read a school notice\", \"ask\": the first-person question the user would say}}), greetLine (the greeting \"Hi! It's good to see you. What can I help you with today?\" said naturally in her home language).";
     return ask(sys, [{role:"user", content:"Onboarding conversation:\n" + transcript + "\n\nCreate the friend now."}], {json:true}).then(function(r){
       r = r && (r.changes || r.friend || r.persona || r) || {};
       var before = JSON.parse(JSON.stringify(DEFAULT_P));
@@ -1086,12 +1166,12 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     var sl = scriptLang(text); if (sl) hSetLang(sl);
     hBusy = true; hChips([]); hAdd("u", text); hHist.push({role:"user", content:text});
     var t = document.createElement("div"); t.className = "typing"; t.innerHTML = "<b></b><b></b><b></b>"; $("hMsgs").appendChild(t); $("hMsgs").scrollTop = $("hMsgs").scrollHeight;
-    ask(hanaRules(), hHist, {json:true}).then(function(r){
+    hAsk().then(function(r){
       t.remove(); r = r || {};
       if (r.lang && /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(String(r.lang))) hSetLang(String(r.lang));
-      var say = String(r.say || "").trim() || "…";
+      var say = String(r.say || "").trim();
       hHist.push({role:"assistant", content: JSON.stringify(r)});
-      hAdd("h", say);
+      if (say) hAdd("h", say);
       if (hMode === "settings") {
         var changed = applyChanges(r.changes || r.friend || r.persona);
         var shown = changed.filter(function(k){ return k !== "voice"; }).map(function(k){ return LABELS[k]; }).filter(function(v, i, a){ return a.indexOf(v) === i; });
@@ -1137,9 +1217,20 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   /* No language button: Hana listens in the user's first language as soon as she knows it. */
   function hLangPaint(){}
+  /* Ask Hana; if her reply comes back without any text to show, ask once more before giving up. */
+  function sayOf(r){ return String(r && (r.say || r.message || r.reply || r.text) || "").trim(); }
+  function hAsk(){
+    return ask(hanaRules(), hHist, {json:true}).then(function(r){
+      r = r || {}; if (sayOf(r)) { r.say = sayOf(r); return r; }
+      return ask(hanaRules(), hHist.concat([{role:"assistant", content:JSON.stringify(r)}, {role:"user", content:"(Your last reply had no text in \"say\". Send the whole JSON again with a short, non-empty \"say\" written in the user's first language.)"}]), {json:true}).then(function(r2){
+        r2 = r2 || {}; if (sayOf(r2)) { r2.say = sayOf(r2); return r2; }
+        r.say = r.done ? "" : "Sorry, could you say that again?"; return r;
+      }, function(){ r.say = r.done ? "" : "Sorry, could you say that again?"; return r; });
+    });
+  }
   function hSetLang(code){
     if (!code || S.hmic === code) return;
-    S.hmic = code; S.hmicOwn = code; store();
+    S.hmic = code; S.hmicOwn = code; store(); uiSetLang();
     if (hOn) { hRestart = true; try { hRec && hRec.stop(); } catch(e) {} }
   }
   /* typed text in another script tells us the language right away */
@@ -1266,6 +1357,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     $("callBtn").setAttribute("aria-label", "Video call " + p.name);
     renderFakeContacts();
     renderRecent(); setEngine();
+    try { uiSetLang(); } catch(e) {}
   }
   function renderRecent(){
     var box = $("recent"); box.innerHTML = "";
@@ -1985,7 +2077,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     /* 2. At the place */
     if (m.where || m.say.length || m.check || m.contacts.length) {
       var place = (m.place || "").trim();
-      var g2 = group(IC_PIN, place ? (/^[a-z]/i.test(place) ? "At " + place : cap(place)) : "When you get there");
+      var g2 = group(IC_PIN, place ? (UI.lang ? cap(place) : (/^[a-z]/i.test(place) ? "At " + place : cap(place))) : "When you get there");
       if (m.where) g2.appendChild(el("div", "where", m.where));
       m.say.forEach(function(x){
         var w = el("div", "sayl"); w.appendChild(el("div", "gk", "Say or show")); var k = el("div", "ko", x.ko); k.lang = "ko"; w.appendChild(k); if (x.meaning) w.appendChild(el("div", "en", x.meaning));
@@ -2145,6 +2237,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   if (S.created && !S.micAuto) { S.mic = "home"; S.micAuto = true; if (S.p.voice && !S.hmicOwn) { S.hmic = S.p.voice; S.hmicOwn = S.p.voice; } store(); }
   renderContacts();
   show(S.created ? "contacts" : "welcome");
+  uiSetLang();
 })();
 </script>
 
