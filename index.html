@@ -602,7 +602,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-06e</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-06f</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -684,7 +684,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   function uiCode(){ return S.created && S.p.voice ? S.p.voice : (S.hmicOwn || ""); }
   function uiName(){ return S.created && S.p.lang ? S.p.lang : langName(uiCode()); }
   function uiTranslatable(t){ return /[A-Za-z]{2}/.test(t) && !/[^\x00-\x7F\u00B7\u2026\u25B6\u2192\u2190\u2018\u2019\u201C\u201D\u2013\u2014\u2713\u2714\u2022\u2039\u203A]/.test(t) && t.length <= 240; }
-  function uiMarks(){ var out = []; if (!S.created || !S.p) return out;
+  function uiMarks(){ var out = []; if (!S.p) return out;
     if (S.p.name) out.push([String(S.p.name), "{N}"]);
     if (S.p.helper && /[^\x00-\x7F]/.test(S.p.helper)) out.push([String(S.p.helper), "{H}"]);
     return out; }
