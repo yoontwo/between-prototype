@@ -602,7 +602,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
     <div class="inner pad">
       <h3>Connection settings</h3>
       <div class="hint" id="connInfo"></div>
-      <div class="hint" style="opacity:.6">Version 2026-12-06c</div>
+      <div class="hint" style="opacity:.6">Version 2026-12-06d</div>
       <div id="keyBlock" style="display:flex;flex-direction:column;gap:12px">
         <label class="field" for="sKey">Anthropic API key
           <input id="sKey" type="password" placeholder="sk-ant-…" autocomplete="off">
@@ -1051,7 +1051,7 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   }
   function openHana(mode){
     hMode = mode; hHist = []; hBusy = false;
-    if (mode === "onboard") { S.hmic = "en"; S.hmicOwn = ""; store(); } else if (S.p.voice) { S.hmic = S.p.voice; store(); }
+    if (mode === "onboard") { S.hmic = "en"; S.hmicOwn = ""; store(); uiSetLang(); } else if (S.p.voice) { S.hmic = S.p.voice; store(); }
     try { hLangPaint(); } catch(e) {}
     if (mode === "onboard") { S.p = JSON.parse(JSON.stringify(DEFAULT_P)); store(); }
     $("hMsgs").innerHTML = ""; $("hIn").value = "";
@@ -1395,8 +1395,8 @@ select,.field input{height:44px;border-radius:12px;background:var(--surface2);bo
   $("connSave").addEventListener("click", function(){ S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.elVoice = pickedElVoice(); S.model = $("sModel").value; store(); setEngine(); $("connSheet").hidden = true; });
   $("connSheet").addEventListener("click", function(e){ if (e.target === this) this.hidden = true; });
   $("resetBtn").addEventListener("click", function(){
-    S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value; store();
-    S.calls = []; store(); $("connSheet").hidden = true; show("welcome");
+    S.created = false; S.chat = []; S.calls = []; S.p = JSON.parse(JSON.stringify(DEFAULT_P)); S.apiKey = $("sKey").value.trim(); S.elKey = $("sEl").value.trim(); S.model = $("sModel").value;
+    S.hmic = "en"; S.hmicOwn = ""; S.mic = "home"; S.micAuto = false; store(); uiSetLang(); $("connSheet").hidden = true; show("welcome");
   });
   $("wStart").addEventListener("click", function(){ openHana("onboard"); });
   $("hiStart").addEventListener("click", function(){ openHana("onboard"); });
